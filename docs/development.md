@@ -14,6 +14,8 @@ Run `npm run screens -- <folder>` for pictures of every extension page, taken fr
 
 The look of the extension comes from the [design system](../design/brand.md#for-the-in-app-design-system). The build copies `design/tokens.css`, `design/components.css` and `design/elements.js` into the extension, so change a colour, a component or an icon there. `extension/app.css` holds the fonts and what both pages share, and each page lays itself out in its own `<style>`.
 
+`npm run package` makes the ZIP for the Chrome Web Store, `release/oi-extension-<version>.zip`. It builds the last commit in an empty folder with the speech models from `npm run model`, so nothing left in `dist/` is included. It stops when there are uncommitted changes or when a ZIP of that version exists. Raise `version` in `extension/manifest.json` for each upload.
+
 `npm run build` compiles the extension. `npm run build:tools` additionally compiles development tests and experiments.
 
 ## Review the extension's pages with Oi
