@@ -2,23 +2,31 @@
 
 The connector is optional. It shares the screenshots you approve with your coding agents, sends a review to an agent that is waiting for it and holds provider keys for cloud processing. Recording, editing and **Copy for AI** as text work without it. See the [README](../README.md) for the extension itself and [development](development.md) for tests.
 
-This development build supports Apple Silicon macOS and the current user's default Google Chrome stable data directory. Checking connectivity needs no agent configuration, Keychain access, login item or background service. Live sharing requires separate approval.
+It supports Apple Silicon macOS 13 or later and the current user's default Google Chrome stable data directory. It is tested on macOS 15. Checking connectivity needs no agent configuration, Keychain access, login item or background service. Live sharing requires separate approval. Intel Macs, other platforms and other browser channels are unsupported.
 
-## Build and install
+## Install
 
-Use Node 24, the Swift command line tools and `codesign` on an Apple Silicon Mac. Run `npm run connector` from this checkout to stage the self-contained, ad hoc signed `release/oi` executable. The installed binary uses macOS system frameworks and needs no Node installation or shell to start. The executable runs on the macOS version it was built on or later, so build it on the Mac that will use it. It is not notarized, so do not pass a built copy to someone else. Intel Macs, other platforms and other browser channels are untested and unsupported.
+You need [Homebrew](https://brew.sh). Options shows these steps under **Connector**, with your extension ID filled in.
 
-Run these build steps from the project root as your normal user. They prepare the extension and installer.
+1. Download the connector: `brew install julienzmiro/oi/oi`. The full name tells Homebrew that you trust this one formula. If it still refuses, run `brew trust --formula julienzmiro/oi/oi` and try again.
+2. Copy the `oi install EXTENSION_ID --apply` command from Options and run it. It copies the connector to a stable place, registers it with Chrome and asks which agents to set up. Adding flags, as in `oi install EXTENSION_ID --codex --claude-code --apply`, skips the question. Remove the final `--apply` to preview first. Claude Code requires `claude` on PATH. Unselected clients keep their registrations. The command ends by telling you to restart each agent it registered so that it loads the tools. In Claude Code, check the connection with `/mcp` afterwards. If an agent fails, Chrome stays registered and the other selected agent is still attempted.
+3. In Options choose **Allow connector** and review Chrome's optional Native Messaging permission. **Connection**, at the foot of the section, says **Not connected** until then. Once allowed it checks the connector by itself and again each time Options opens or you return to it from another window, so installing the connector needs no page reload. **Check connector** repeats it. A successful result shows the connector release and protocol. If the connector is older than the extension needs, it says **Update the connector** with both versions. Declining leaves offline features available.
+
+Run `oi doctor` for installation and registration diagnostics. The CLI checks the file on disk. Chrome checks actual host startup. A single origin is registered at `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/app.oi_computer.connector.json`. Profiles with the same extension ID share this registration. Connecting grants no media access.
+
+The program is ad hoc signed, not signed with an Apple Developer ID or notarized. Homebrew does not mark it as a browser download, so macOS does not stop it. A company-managed Mac may still refuse it.
+
+**Update.** Run `brew upgrade oi`, then `oi install --apply`. The second command replaces the installed copy and keeps your Chrome and agent registrations. Then restart your agents. macOS asks for your login password before a new version may read a saved provider key.
+
+### Build it from source
+
+Use Node 24 and Apple's command line tools. From a checkout, `npm run connector` builds `release/oi`. Use `./release/oi` in place of `oi` in the commands above.
+
+The rest of this guide uses the installed copy:
 
 ```sh
-npm run build
-npm run connector
 connector="$HOME/Library/Application Support/oi-computer-connector/oi"
 ```
-
-1. Load or reload `dist/` at its usual path. Options lists three steps under **Connector**. The first repeats the `npm run connector` build above. For the second, copy the command with the button beside it, run it from the project root and choose the agents to register when Terminal asks. Options gives `./release/oi install EXTENSION_ID --apply` with the actual extension ID. Adding flags, as in `./release/oi install EXTENSION_ID --codex --claude-code --apply`, skips the question: it installs or upgrades the connector, registers Chrome and adds both clients across projects. Remove the final `--apply` to preview first. Claude Code requires `claude` on PATH. Unselected clients keep their registrations. The command ends by telling you to restart each agent it registered so that it loads the tools. In Claude Code, check the connection with `/mcp` afterwards. If an agent fails, Chrome stays registered and the other selected agent is still attempted.
-2. For the third step choose **Allow connector** and review Chrome's optional Native Messaging permission. **Connection**, at the foot of the section, says **Not connected** until then. Once allowed it checks the connector by itself and again each time Options opens or you return to it from another window, so installing the connector needs no page reload. **Check connector** repeats it. A successful result shows the connector release and protocol. If the connector is older than the extension needs, it says **Update the connector** with both versions. Repeat the build and install steps to update it. Declining leaves offline features available.
-3. Run `"$connector" doctor` for installation and registration diagnostics. The CLI checks the file on disk. Chrome checks actual host startup. A single origin is registered at `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/app.oi_computer.connector.json`. Profiles with the same extension ID share this registration. Connecting grants no media access.
 
 ## Optional cloud processing
 
@@ -35,8 +43,6 @@ That prompt only appears from Options. Opening Options checks without prompting 
 Run `npm run verify:providers` to check the six stage combinations in a disposable browser with synthetic audio and video. The test replaces both Keychain and HTTP adapters before compilation. Real prompts, Keychain permissions and provider accounts require separate verification.
 
 ## Copy a review with screenshots
-
-Keep the same path and extension ID to retain reviews.
 
 1. If you skipped agent setup or need to retry, repeat the install command and choose the agent in Terminal, or register your client by hand as follows. Register once per client across projects. Registration alone shares nothing.
    - **Claude Code** — Run `claude mcp add --transport stdio --scope user oi -- "$HOME/Library/Application Support/oi-computer-connector/oi" mcp --wait 840` in Terminal. Open Claude Code and check the connection with `/mcp`. When Claude Code already has an `oi` entry, the installer says so and leaves it alone, with the wait it was added with. To replace it, run `claude mcp remove oi --scope user` and repeat the install. Claude Code documents a 30 minute limit for a call that sends neither a response nor progress and a higher overall default. If you set `MCP_TOOL_TIMEOUT` below 15 minutes, use a smaller `--wait`.
@@ -80,9 +86,9 @@ Connectors before 1.9.0 also queued reviews for agents that were not waiting, li
 
 ## Repair, upgrade and remove
 
-For a missing or incorrect host path, repeat connect with the original ID and `--apply`. For a missing binary or incompatible version, build the new release, repeat install with `--apply`, reload the extension and check again. The installation path is stable. Conflicting registrations and unrecognized installation files require inspection before replacement. To switch extension IDs, disconnect the original registration first.
+For a missing or incorrect host path, repeat connect with the original ID and `--apply`. For a missing binary or incompatible version, update as under [Install](#install), or build the new release, then check again. The installation path is stable. Conflicting registrations and unrecognized installation files require inspection before replacement. To switch extension IDs, run `"$connector" disconnect --apply` first.
 
 - `"$connector" disconnect --apply` removes the host registration. Choose **Remove browser permission** separately in Options to withdraw the extension permission.
-- `"$connector" uninstall --apply` removes the registration, installed executable and receipt. It leaves unrelated files, the staged build, browser reviews, and provider credentials intact. To remove a credential, use **Remove key** before disconnecting.
+- `"$connector" uninstall --apply` removes the registration, installed executable and receipt. It leaves unrelated files, the staged build, browser reviews, and provider credentials intact. If you used Homebrew, run `brew uninstall oi` afterwards. To remove a credential, use **Remove key** before disconnecting.
 
 Run `npm run verify:connector` for the disposable installation, same-path extension upgrade, host protocol, repair and removal suite. The headless test exercises the optional permission request and simulates denial. A temporary manifest supplies permission for the positive host tests. To verify the visible prompt manually, use a disposable user and browser profile, upgrade the unpacked extension from 1.0 at the same path, decline **Allow connector**, retry and accept, then check again after restarting Chrome.

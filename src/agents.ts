@@ -138,7 +138,7 @@ export function connectorState(response: unknown) {
       response.release +
       " is installed and Oi needs " +
       minimumConnector +
-      " or later. Repeat the build and install steps above, then check again."
+      " or later. In Terminal run brew upgrade oi, then oi install --apply, and check again."
     );
   return "Installed · version " + response.release + " · protocol 1";
 }

@@ -16,6 +16,7 @@
     "verify": "npm run format:check && npm run lint && npm run check && node scripts/verify.mjs offline && npm run verify:standalone && npm run verify:evidence && npm run verify:probe",
     "verify:release": "node scripts/verify.mjs release clean && node scripts/verify.mjs release upgrade",
     "package": "bash scripts/package.sh",
+    "package:connector": "bash scripts/package-connector.sh",
     "connector": "bash scripts/connector.sh",
     "verify:providers": "node scripts/verify.mjs providers",
     "verify:live": "node scripts/verify.mjs live",

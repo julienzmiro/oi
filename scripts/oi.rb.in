@@ -1,0 +1,30 @@
+class Oi < Formula
+  desc "Local connector between the Oi computer Chrome extension and coding agents"
+  homepage "https://github.com/julienzmiro/oi"
+  url "https://github.com/julienzmiro/oi/releases/download/connector-v@VERSION@/oi-connector-@VERSION@-arm64.tar.gz"
+  # Homebrew would read the 64 in arm64 as the version.
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "Apache-2.0"
+
+  depends_on arch: :arm64
+  depends_on macos: :ventura
+
+  def install
+    bin.install "oi"
+  end
+
+  def caveats
+    <<~EOS
+      Nothing is connected yet. Copy the "oi install" command from Oi's Options
+      in Chrome and run it. After an upgrade, run:
+        oi install --apply
+      Before removing this formula, run:
+        "$HOME/Library/Application Support/oi-computer-connector/oi" uninstall --apply
+    EOS
+  end
+
+  test do
+    assert_match "oi install", shell_output("#{bin}/oi --help")
+  end
+end

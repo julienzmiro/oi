@@ -16,6 +16,8 @@ The look of the extension comes from the [design system](../design/brand.md#for-
 
 `npm run package` makes the ZIP for the Chrome Web Store, `release/oi-extension-<version>.zip`. It builds the last commit in an empty folder with the speech models from `npm run model`, so nothing left in `dist/` is included. It stops when there are uncommitted changes or when a ZIP of that version exists. Raise `version` in `extension/manifest.json` for each upload.
 
+`npm run package:connector` does the same for the connector. It makes `release/oi-connector-<version>-arm64.tar.gz` and the Homebrew formula `release/oi.rb` that names its checksum. To release it, upload the archive to a GitHub release tagged `connector-v<version>`, then commit the formula as `Formula/oi.rb` in the [tap](https://github.com/julienzmiro/homebrew-oi). Never replace a released archive. Raise the version in `mac/connector.swift` instead.
+
 `npm run build` compiles the extension. `npm run build:tools` additionally compiles development tests and experiments.
 
 ## Review the extension's pages with Oi
@@ -47,12 +49,12 @@ claude mcp remove oi --scope user
 
 Skip the corresponding agent command if you never registered it. Uninstall leaves reviews, browser storage and provider credentials intact. Use a fresh Chrome profile for a first-run extension experience.
 
-Follow [Build and install](connector.md#build-and-install). With both boxes unchecked, the generated command is `./release/oi install EXTENSION_ID --apply`. In an interactive terminal, press **1** to toggle Codex and **2** to toggle Claude Code. Press **Enter** to confirm. Leave both boxes empty for Chrome only. **q** cancels before installation. Preview without `--apply` to try choices without writing anything. The selection is made again when applying.
+Follow [Install](connector.md#install). With both boxes unchecked, the generated command is `./release/oi install EXTENSION_ID --apply`. In an interactive terminal, press **1** to toggle Codex and **2** to toggle Claude Code. Press **Enter** to confirm. Leave both boxes empty for Chrome only. **q** cancels before installation. Preview without `--apply` to try choices without writing anything. The selection is made again when applying.
 
 Explicit agent flags or `--chrome-only` skip the picker. With redirected input or output, no agent flags means Chrome only. The binary-only command `./release/oi install --apply` takes no extension ID and skips Chrome and agent registration.
 
 ### Rehearsal
 
 1. Load an unpacked build in the test account, and record offline using the [walkthrough](../README.md#first-review). Save an edit and copy the review.
-2. [Install and connect](connector.md#build-and-install) using the test extension ID. Decline the browser permission once, then retry and allow it. Check the connector and reopen the same edit. Use only synthetic material and a disposable workspace for [sharing screenshots](connector.md#copy-a-review-with-screenshots) and [sending to a waiting agent](connector.md#send-to-a-waiting-agent). Check the selected screenshots with the review tab closed. Reopen the review, confirm a single send, then stop sharing and check denial.
+2. [Install and connect](connector.md#install) using the test extension ID. Decline the browser permission once, then retry and allow it. Check the connector and reopen the same edit. Use only synthetic material and a disposable workspace for [sharing screenshots](connector.md#copy-a-review-with-screenshots) and [sending to a waiting agent](connector.md#send-to-a-waiting-agent). Check the selected screenshots with the review tab closed. Reopen the review, confirm a single send, then stop sharing and check denial.
 3. Disconnect, restart Chrome, reopen and copy the first review. Record a second review. Confirm two browser entries and replay both. Keep actual credential-access testing separate. Test new secure entry and cancellation with disposable credentials.

@@ -391,13 +391,14 @@ export function setup(parent: HTMLElement) {
 
   const build = el("p", "", panel);
   build.className = "step";
-  el("strong", "Build the installer", build);
+  el("strong", "Download the connector", build);
   el(
     "p",
-    "On an Apple Silicon Mac, run this command in Terminal at the project root.",
+    "On an Apple Silicon Mac with Homebrew, run this command in Terminal.",
     panel,
   );
-  commandField(panel, "Copy build command").textContent = "npm run connector";
+  commandField(panel, "Copy download command").textContent =
+    "brew install julienzmiro/oi/oi";
 
   const install = el("p", "", panel);
   install.className = "step";
@@ -406,11 +407,11 @@ export function setup(parent: HTMLElement) {
   instructions.id = "connector-setup";
   el(
     "p",
-    "Run this command from the same folder to install the connector.",
+    "Run this command to connect it to Chrome and choose your agents.",
     instructions,
   );
   commandField(instructions, "Copy command").textContent =
-    "./release/oi install " + chrome.runtime.id + " --apply";
+    "oi install " + chrome.runtime.id + " --apply";
   const title = el("p", "", panel);
   title.className = "step";
   el("strong", "Browser access to connector", title);

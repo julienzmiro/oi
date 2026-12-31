@@ -311,7 +311,7 @@ if (process.argv[1].endsWith("/standalone.mjs")) {
         assert.equal(
           await welcome
             .getByRole("tabpanel", { name: "Getting started" })
-            .getByText("npm run connector")
+            .getByText("brew install julienzmiro/oi/oi")
             .count(),
           0,
         );
@@ -472,19 +472,19 @@ if (process.argv[1].endsWith("/standalone.mjs")) {
         assert.deepEqual(
           await group.locator("> .step strong").allInnerTexts(),
           [
-            "Build the installer",
+            "Download the connector",
             "Install the connector",
             "Browser access to connector",
           ],
         );
         assert(
           await group
-            .getByText("npm run connector", { exact: true })
+            .getByText("brew install julienzmiro/oi/oi", { exact: true })
             .isVisible(),
         );
         assert(
           await group
-            .getByRole("button", { name: "Copy build command" })
+            .getByRole("button", { name: "Copy download command" })
             .isVisible(),
         );
         assert(
@@ -498,10 +498,7 @@ if (process.argv[1].endsWith("/standalone.mjs")) {
             .getByRole("button", { name: "Copy command", exact: true })
             .isVisible(),
         );
-        assert(
-          (await command.innerText()) ===
-            "./release/oi install " + id + " --apply",
-        );
+        assert((await command.innerText()) === "oi install " + id + " --apply");
         assert.equal(await group.getByRole("checkbox").count(), 0);
         await group
           .locator("> .step:has-text('Browser access') + p")
