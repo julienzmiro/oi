@@ -12,7 +12,7 @@ Oi is an early version that you build from source. Check these first:
 - **Your tools.** You need Git and Node 24. The connector also needs Apple's command line tools, which `xcode-select --install` adds.
 - **A work Mac.** Your company may block Chrome's developer mode, unpacked extensions or programs built on the Mac. Ask IT if you are not sure.
 - **A folder that will not move.** Clone into a permanent place, such as `~/src/oi`. Chrome identifies the extension by its folder. If you move or rename it, Chrome treats Oi as a new extension and you can no longer open your earlier reviews.
-- **Reviews you can afford to lose.** They exist only in your Chrome profile and there is no export. Removing the extension deletes them, and a later version may not open them.
+- **Reviews you can afford to lose.** They exist only in your Chrome profile and there is no export. Removing the extension deletes them.
 - **What leaves your Mac.** Recordings and transcripts stay in Chrome unless you act. **Copy for AI** and **Send to** hand your requests, and any screenshots left on them, to your coding agent. If you choose a cloud provider in Options, Oi also sends it the audio, or the transcript and up to six screenshots, each time you stop a recording.
 
 ## Quick start
@@ -88,11 +88,11 @@ Screenshots reach an agent through the [connector](docs/connector.md#copy-a-revi
 
 Use **Stop** to finish normally. Chrome saves audio and video in chunks, commits new interactions with each video chunk and flushes the remaining events on stop. If the recorder closes early, reopen extension Options and look for **Interrupted capture** in Reviews. Open the review and check the replay before editing or sharing. Only saved chunks can be recovered. The last seconds may be missing, and a recording interrupted before the first video chunk may have no playable replay.
 
-If Chrome reports a storage failure, recording stops. Free space and reopen the saved review. **Discard** during capture asks first, then removes the draft, media and interaction batches. For an interrupted recording, use **Delete** in Reviews. To free space, tick a review, which shows **Select all** and **Delete selected** above the list, tick more or all, then choose **Delete selected**. One confirmation removes each selected review with its recording and screenshots and ends its live shares. Unsupported review versions remain stored and require a compatible extension to open.
+If Chrome reports a storage failure, recording stops. Free space and reopen the saved review. **Discard** during capture asks first, then removes the draft, media and interaction batches. For an interrupted recording, use **Delete** in Reviews. To free space, tick a review, which shows **Select all** and **Delete selected** above the list, tick more or all, then choose **Delete selected**. One confirmation removes each selected review with its recording and screenshots and ends its live shares. A review saved by a newer version of Oi stays stored and opens once you update.
 
 ## Browser storage and upgrades
 
-**Keep the original extension installed.** Uninstalling the extension, clearing its data or deleting the Chrome profile can lose browser recordings. A copied review is a handoff, not a restorable library. For an upgrade, retain the original unpacked path, Chrome profile and extension ID. Stop recording and close review tabs before reloading. Keep a copy of the previous build for rollback.
+**Keep the original extension installed.** Uninstalling the extension, clearing its data or deleting the Chrome profile can lose browser recordings. A copied review is a handoff, not a restorable library. For an upgrade, retain the original unpacked path, Chrome profile and extension ID. Stop recording and close review tabs before reloading. A newer version opens reviews saved by an earlier one. Going back to an earlier build is not supported: it cannot open reviews saved in a newer format.
 
 For connector setup, cloud processing and sharing live screenshots, see the [connector guide](docs/connector.md). For checks and clean-install rehearsals, see [development and testing](docs/development.md).
 

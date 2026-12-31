@@ -374,6 +374,77 @@ test("shared contracts reject invalid events, fabricated quotes, crossed evidenc
   assert.deepEqual(manual.reproduction, []);
 });
 
+import { currentRecord } from "./contracts.js";
+// Written out in full and never edited: reviews like this one are in people's
+// browsers. When schemaVersion rises, keep it and add one for the new version.
+const savedVersion2 = {
+  schemaVersion: 2,
+  id: "saved",
+  created: "2026-12-31T12:00:00.000Z",
+  warning: "",
+  origin: "https://example.com",
+  page: "/plans",
+  lengthMs: 4000,
+  segments: [{ startMs: 0, endMs: 900, text: "Make this smaller" }],
+  removed: [],
+  items: [
+    {
+      id: "item-1",
+      kind: "static",
+      startMs: 0,
+      endMs: 900,
+      quote: "Make this smaller",
+      request: "Make this smaller",
+      hint: "",
+      reference: "",
+      page: "/plans",
+      candidates: [
+        {
+          name: "Buy",
+          role: "button",
+          tag: "button",
+          rect: { x: 1, y: 2, width: 30, height: 10 },
+        },
+      ],
+      selected: 0,
+      ambiguous: false,
+      targetNote: "",
+      reproduction: ["Open /plans"],
+      clarification: null,
+      evidence: ["item-1-still.png"],
+    },
+  ],
+};
+test("a review saved by a released version still opens", () => {
+  const review = reviewOf(structuredClone(savedVersion2), "saved");
+  assert.equal(review.schemaVersion, schemaVersion);
+  assert.equal(review.items[0].request, "Make this smaller");
+  assert.equal(review.items[0].candidates[0].name, "Buy");
+});
+test("saved records upgrade one version at a time and are never changed in place", () => {
+  const steps = {
+    2: (r: Record<string, unknown>) => ({ ...r, a: 1 }),
+    3: (r: Record<string, unknown>) => ({ ...r, b: Number(r.a) + 1 }),
+  };
+  const old = Object.freeze({ schemaVersion: 2, id: "x" });
+  assert.deepEqual(currentRecord(old, steps, 4), {
+    schemaVersion: 4,
+    id: "x",
+    a: 1,
+    b: 2,
+  });
+  assert.throws(
+    () => currentRecord({ schemaVersion: 1 }, steps, 4),
+    /Unsupported record version\. Original data was kept/,
+  );
+  assert.throws(
+    () => currentRecord({ schemaVersion: 5 }, steps, 4),
+    /Unsupported record version\. A newer Oi saved this/,
+  );
+  for (const bad of [null, {}, { schemaVersion: "2" }, { schemaVersion: 2.5 }])
+    assert.throws(() => currentRecord(bad, steps, 4), /Unsupported/);
+});
+
 import { timedSpeech } from "./speech.js";
 test("local feedback retains both hover phrasings and indirect suggestions", () => {
   const detect = (...lines: string[]) =>

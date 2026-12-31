@@ -1,6 +1,6 @@
 import {
   reviewOf,
-  checkVersion,
+  currentRecord,
   schemaVersion,
   itemsOf,
   eventsOf,
@@ -137,18 +137,14 @@ export async function local(
     }
     const r = reviewOf(await get(reviews.get(id)), id);
     if (op === "file") {
-      const parts = await get(index.getAll([id, file.split(".")[0]]));
-      for (const part of parts) {
-        checkVersion(part);
-        if (!(part.body instanceof Blob)) throw Error("Invalid media chunk.");
-      }
+      const stored = await get(index.getAll([id, file.split(".")[0]]));
+      const parts = stored.map((part) => {
+        const { body } = currentRecord(part);
+        if (!(body instanceof Blob)) throw Error("Invalid media chunk.");
+        return body;
+      });
       if (!parts.length) throw Error("No media saved");
-      return URL.createObjectURL(
-        new Blob(
-          parts.map((p) => p.body),
-          { type: parts[0].body.type },
-        ),
-      );
+      return URL.createObjectURL(new Blob(parts, { type: parts[0].type }));
     }
     if (op === "get") return r;
     function appendEvents(batch: unknown) {
@@ -178,7 +174,7 @@ export async function local(
               const entry = cursor.result;
               if (!entry) return resolve();
               try {
-                checkVersion(entry.value);
+                currentRecord(entry.value);
                 entry.delete();
                 entry.continue();
               } catch (error) {
@@ -192,8 +188,8 @@ export async function local(
       case "events": {
         const history = r.events ?? [];
         for (const batch of await get(index.getAll([id, "events"]))) {
-          checkVersion(batch);
-          for (const event of eventsOf(batch.body)) history.push(event);
+          for (const event of eventsOf(currentRecord(batch).body))
+            history.push(event);
         }
         return history;
       }

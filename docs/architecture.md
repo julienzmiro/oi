@@ -89,8 +89,6 @@ The connector is one self-contained macOS executable, built from source. It runs
 
 Offer setup from Chrome. Show the configuration changes before applying them. Install per user, preserve unrelated MCP entries and support repair and removal. Check protocol compatibility on connection. A missing or incompatible connector leaves the standalone workflow usable.
 
-The host and each session exchange framed JSON over private Unix sockets. Recheck that the session still waits on the same page before a confirmed send. Preserve delivery IDs and distinguish delivered, unavailable and unconfirmed. Delivered means the agent received the prompt, not that edits succeeded. Never retry an ambiguous send automatically. Copy the prompt and suggest checking the agent first.
-
 ## Provider boundary
 
 Keep local processing independent. For cloud jobs show the provider and actual outgoing inputs per stage. Secure credential entry can use an OS prompt initiated from Chrome. The connector stores and uses the key through the OS store and returns status or results only. No secret in extension storage, command arguments, MCP or logs. Connecting, recording, processing, evidence sharing and delivery each have separate authorization.
@@ -104,3 +102,5 @@ Local extraction retains explicit requests, handles simple cancellation and corr
 ## Browser storage
 
 Only the `oi` IndexedDB library participates in recording, listing and replay. A review also keeps the origin it was recorded on. It matches an agent waiting on that page and leads the page address of each request in a prompt or share, so an agent that was pasted a review can ask for the next one. Query strings and fragments are still left out. The Mac companion, Node server and disk snapshot store have been retired. See [browser storage and upgrades](../README.md#browser-storage-and-upgrades).
+
+Every saved review and every media or interaction batch carries a `schemaVersion`. `currentRecord` in `src/contracts.ts` brings an older record to the current shape when it is read, one version at a time, and the result is stored with the next write to that record. A record that cannot be upgraded, or that a newer version saved, stays untouched and is listed as unreadable. A change to what is stored raises `schemaVersion`, adds the upgrade step from the version before and adds a saved example to `src/test.ts`. The earlier examples stay as they are.

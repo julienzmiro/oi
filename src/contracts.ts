@@ -217,10 +217,9 @@ export function itemsOf(value: unknown): ReviewItem[] {
     throw Error("Invalid review requests. Original data was kept.");
   return value;
 }
-export function reviewOf(value: unknown, id: string): Review {
-  checkVersion(value);
+export function reviewOf(stored: unknown, id: string): Review {
+  const value = currentRecord(stored);
   if (
-    !object(value) ||
     !text(id) ||
     !id ||
     value.id !== id ||
@@ -235,12 +234,36 @@ export function reviewOf(value: unknown, id: string): Review {
   if (value.generated !== undefined) itemsOf(value.generated);
   if (value.events !== undefined) eventsOf(value.events);
   if (value.segments !== undefined) segmentsOf(value.segments);
-  return value as Review;
+  return value as unknown as Review;
 }
 
 // Version 2 stores captured elements on each request instead of a label.
 export const schemaVersion = 2;
-export function checkVersion(value: unknown) {
-  if (!object(value) || value.schemaVersion !== schemaVersion)
-    throw Error("Unsupported record version. Original data was kept.");
+type StoredRecord = Record<string, unknown>;
+type Upgrades = Record<number, (record: StoredRecord) => StoredRecord>;
+// To change what is stored, raise schemaVersion and add the step from the
+// version before it, keyed by that version. A step gets a saved review, or a
+// media or interaction batch, which has a type. It must not change its input.
+// Version 1 was never released and has no step.
+const upgrades: Upgrades = {};
+// A saved record in the current shape. Upgrading happens on reading and is
+// only stored with the next write, so a failed step loses nothing.
+export function currentRecord(
+  value: unknown,
+  steps = upgrades,
+  latest = schemaVersion,
+): StoredRecord {
+  const unsupported = "Unsupported record version. ";
+  if (!object(value) || !Number.isInteger(value.schemaVersion))
+    throw Error(unsupported + "Original data was kept.");
+  let version = value.schemaVersion as number;
+  if (version > latest)
+    throw Error(unsupported + "A newer Oi saved this. Update Oi to open it.");
+  let record = value;
+  for (; version < latest; version++) {
+    const step = Object.hasOwn(steps, version) ? steps[version] : undefined;
+    if (!step) throw Error(unsupported + "Original data was kept.");
+    record = { ...step(record), schemaVersion: version + 1 };
+  }
+  return record;
 }
