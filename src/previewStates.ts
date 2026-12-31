@@ -14,10 +14,17 @@ export type PreviewState = {
   shortcut: string;
   platform: { os: "mac" | "win" | "linux"; arch: "arm64" | "x86-64" };
   // none: Chrome has not been allowed to reach it. missing: allowed, but
-  // nothing answers. incompatible: an old connector answers. installing:
+  // nothing answers. incompatible: a connector with another protocol answers.
+  // outdated: one older than the extension needs answers. installing:
   // nothing answers until the page loses focus, as when it is installed in
   // Terminal.
-  connector: "none" | "missing" | "incompatible" | "installing" | "installed";
+  connector:
+    | "none"
+    | "missing"
+    | "incompatible"
+    | "outdated"
+    | "installing"
+    | "installed";
   keys: Record<"OpenAI" | "Anthropic", "missing" | "ready" | "locked">;
   // What chrome.storage.local holds on a first visit.
   stored: Record<string, unknown>;
@@ -90,9 +97,14 @@ export const previewStates: Record<string, PreviewState> = {
     "The connector is installed while you are away. Open Options, switch to another app and come back.",
     { connector: "installing" },
   ),
-  "connector-incompatible": state("An old connector answers.", {
-    connector: "incompatible",
-  }),
+  "connector-incompatible": state(
+    "A connector with another protocol answers.",
+    { connector: "incompatible" },
+  ),
+  "connector-outdated": state(
+    "The connector is older than the extension needs.",
+    { connector: "outdated" },
+  ),
   "cloud-keys": state(
     "OpenAI is chosen for requests with a saved key. The Anthropic key needs Mac access.",
     {

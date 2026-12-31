@@ -1,4 +1,4 @@
-import { agentRequest } from "./agents.js";
+import { agentRequest, connectorState } from "./agents.js";
 import "./badge.js";
 import { object } from "./contracts.js";
 import { isReviewSender } from "./live.js";
@@ -44,22 +44,7 @@ async function connectorStatus() {
       setTimeout(() => reject(Error("Timeout")), 6000),
     ),
   ]);
-  if (
-    !response ||
-    typeof response !== "object" ||
-    !("version" in response) ||
-    !("status" in response) ||
-    !("release" in response) ||
-    typeof response.release !== "string" ||
-    !/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(response.release) ||
-    !Number.isSafeInteger(response.version)
-  )
-    throw Error("Invalid connector response");
-  if (response.version !== 1 || response.status === "incompatible")
-    return "Incompatible connector. Upgrade the connector and extension, then check again.";
-  if (response.status !== "connected")
-    throw Error("Unexpected connector status");
-  return "Installed · version " + response.release + " · protocol 1";
+  return connectorState(response);
 }
 chrome.runtime.onMessage.addListener((request: unknown, sender, reply) => {
   if (!isReviewSender(sender) || request !== "connector-status") return;

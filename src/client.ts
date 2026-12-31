@@ -36,7 +36,7 @@ async function providerJob(
 ): Promise<unknown> {
   signal?.throwIfAborted();
   const unavailable = Error(
-    "Check connector 1.3.0 or later and allow the connector in Options.",
+    "The connector did not answer. Check it under Connector in Options.",
   );
   if (!chrome.runtime.connectNative) throw unavailable;
   const port = chrome.runtime.connectNative("app.oi_computer.connector");

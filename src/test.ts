@@ -445,6 +445,23 @@ test("saved records upgrade one version at a time and are never changed in place
     assert.throws(() => currentRecord(bad, steps, 4), /Unsupported/);
 });
 
+import { connectorState, minimumConnector } from "./agents.js";
+test("a connector older than the extension needs is named with both versions", () => {
+  const answer = (release: string, version = 1, status = "connected") =>
+    connectorState({ version, status, release });
+  assert.match(answer(minimumConnector), /^Installed/);
+  assert.match(answer("1.11.0"), /^Installed/);
+  assert.match(answer("2.0.0"), /^Installed/);
+  // Compared as numbers: 1.9 comes before 1.10.
+  assert.match(
+    answer("1.9.9"),
+    /^Update the connector\. Version 1\.9\.9 is installed and Oi needs 1\.10\.0/,
+  );
+  assert.match(answer("9.0.0", 2, "incompatible"), /^Incompatible/);
+  assert.throws(() => answer("1.10"));
+  assert.throws(() => connectorState(null));
+});
+
 import { timedSpeech } from "./speech.js";
 test("local feedback retains both hover phrasings and indirect suggestions", () => {
   const detect = (...lines: string[]) =>

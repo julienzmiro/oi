@@ -197,7 +197,7 @@ async function native(message: Record<string, unknown>) {
     return {
       version: 1,
       status: old ? "incompatible" : "connected",
-      release: old ? "1.2.0" : "1.9.0",
+      release: old ? "1.2.0" : connector === "outdated" ? "1.9.0" : "1.10.0",
     };
   if (old) return { version: 1 };
   if (message.op === "sessions") return { version: 1, agents: waiting };

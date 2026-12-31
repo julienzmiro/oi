@@ -91,7 +91,7 @@ export function agentName(a: Agent) {
   return [clientName(a), a.summary || a.workspace].filter(Boolean).join(" · ");
 }
 async function native(message: Record<string, unknown>, ms: number) {
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const reply: unknown = await Promise.race([
       chrome.runtime.sendNativeMessage(host, { ...message, version: 1 }),
@@ -108,6 +108,40 @@ const allowed = () =>
   chrome.permissions
     .contains({ permissions: ["nativeMessaging"] })
     .catch(() => false);
+
+// The oldest connector this extension works with. Chrome updates the
+// extension by itself but not the connector, so raise this whenever the
+// extension starts to need something a newer connector added.
+export const minimumConnector = "1.10.0";
+function olderThan(release: string, minimum: string) {
+  const parts = release.split(".").map(Number);
+  for (const [i, wanted] of minimum.split(".").map(Number).entries())
+    if (parts[i] !== wanted) return parts[i] < wanted;
+  return false;
+}
+// What Options says about the connector's answer to a status request.
+export function connectorState(response: unknown) {
+  if (
+    !object(response) ||
+    typeof response.release !== "string" ||
+    !/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(response.release) ||
+    !Number.isSafeInteger(response.version)
+  )
+    throw Error("Invalid connector response");
+  if (response.version !== 1 || response.status === "incompatible")
+    return "Incompatible connector. Upgrade the connector and extension, then check again.";
+  if (response.status !== "connected")
+    throw Error("Unexpected connector status");
+  if (olderThan(response.release, minimumConnector))
+    return (
+      "Update the connector. Version " +
+      response.release +
+      " is installed and Oi needs " +
+      minimumConnector +
+      " or later. Repeat the build and install steps above, then check again."
+    );
+  return "Installed · version " + response.release + " · protocol 1";
+}
 
 // Null means no connector: no permission, none installed or no answer. A
 // connector before 1.9.0 answers without agents this version can send to.

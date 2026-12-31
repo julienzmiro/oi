@@ -583,6 +583,8 @@ fi
   };
   rebuild("1.1.1", 2);
   await check(/Incompatible/);
+  rebuild("1.9.9", 1);
+  await check(/Update the connector\. Version 1\.9\.9 is installed/);
   rebuild("1.10.0", 1);
   await check(/Installed · version 1.10.0/);
   assert.match(cli("doctor"), /1.10.0/);

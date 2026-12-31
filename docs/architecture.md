@@ -87,7 +87,11 @@ An open port [keeps the MV3 worker alive](https://developer.chrome.com/docs/exte
 
 The connector is one self-contained macOS executable, built from source. It runs outside a shell and needs no Node installation. The installer copies it to a stable path, so a new build does not change what Chrome and the agents have registered. Moving the extension's folder does, because it changes the extension ID.
 
-Offer setup from Chrome. Show the configuration changes before applying them. Install per user, preserve unrelated MCP entries and support repair and removal. Check protocol compatibility on connection. A missing or incompatible connector leaves the standalone workflow usable.
+Offer setup from Chrome. Show the configuration changes before applying them. Install per user, preserve unrelated MCP entries and support repair and removal. Check compatibility on connection. A missing or incompatible connector leaves the standalone workflow usable.
+
+The extension and the connector are updated apart. The protocol number changes only when the two can no longer talk. For anything less, `minimumConnector` in `src/agents.ts` names the oldest connector the extension works with, and Options asks for an update below it. Raise it in the same change that starts to need a newer connector. The connector does not check the extension's version.
+
+The host and each session exchange framed JSON over private Unix sockets. Recheck that the session still waits on the same page before a confirmed send. Preserve delivery IDs and distinguish delivered, unavailable and unconfirmed. Delivered means the agent received the prompt, not that edits succeeded. Never retry an ambiguous send automatically. Copy the prompt and suggest checking the agent first.
 
 ## Provider boundary
 
