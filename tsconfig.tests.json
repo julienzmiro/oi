@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["chrome", "node"],
+    "outDir": "build/tests",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "files": [
+    "src/test.ts",
+    "src/browser.ts",
+    "src/toolbar-test.ts",
+    "src/recovery-test.ts",
+    "src/workflow-check.ts",
+    "src/pricing-test.ts",
+    "src/previewStates.ts",
+    "src/preview.ts"
+  ]
+}

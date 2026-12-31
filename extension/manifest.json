@@ -1,0 +1,32 @@
+{
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "manifest_version": 3,
+  "name": "Oi computer",
+  "version": "1.1",
+  "permissions": ["activeTab", "scripting", "storage", "tabCapture", "tabs"],
+  "optional_permissions": ["nativeMessaging"],
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "icons": {
+    "16": "icons/oi-16.png",
+    "32": "icons/oi-32.png",
+    "48": "icons/oi-48.png",
+    "128": "icons/oi-128.png"
+  },
+  "action": {
+    "default_title": "Oi computer",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/oi-16.png",
+      "32": "icons/oi-32.png",
+      "48": "icons/oi-48.png"
+    }
+  },
+  "options_page": "review.html",
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+O" }
+    }
+  }
+}

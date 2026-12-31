@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oi computer design system</title>
+<!-- Fonts: Rubik and JetBrains Mono, loaded from Google Fonts. The only network requests this page makes. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!-- tokens.css holds the values, components.css holds every component. The styles below only lay out this page. -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--oi-background-page); color: var(--oi-text-default); font: var(--oi-type-body); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: var(--oi-space-8) var(--oi-space-6) var(--oi-space-24); }
+  .top { display: flex; align-items: center; gap: var(--oi-space-6); flex-wrap: wrap; padding: var(--oi-space-6) 0 var(--oi-space-8); }
+  .top oi-logo { width: 84px; }
+  .top h1 { font: var(--oi-type-heading-3); margin: 0; }
+  .top p { margin: 0; color: var(--oi-text-muted); }
+  .top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--oi-space-2); }
+  .top nav a { font: var(--oi-type-label); text-decoration: none; color: inherit; padding: 6px 12px; border-radius: var(--oi-radius-pill); background: var(--oi-background-surface); }
+  .top nav a:hover { background: var(--oi-green); }
+  oi-logo { display: inline-block; line-height: 0; }
+  oi-logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  section { background: var(--oi-background-surface); border-radius: var(--oi-radius-2xl); padding: var(--oi-space-12); margin-bottom: var(--oi-space-8); }
+  section > .num { font: var(--oi-type-label); color: var(--oi-text-muted); }
+  section > h2 { font: 900 56px/60px var(--oi-font-sans); margin: 4px 0 var(--oi-space-4); }
+  section > .intro { font: 400 18px/28px var(--oi-font-sans); max-width: 760px; margin: 0 0 var(--oi-space-4); }
+
+  /* One component: notes on the left, examples on the right */
+  .comp { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--oi-space-8); padding: var(--oi-space-8) 0; border-top: var(--oi-border-thin) solid var(--oi-border-subtle); }
+  .comp:first-of-type { margin-top: var(--oi-space-8); }
+  .comp:last-child { padding-bottom: 0; }
+  .comp h3 { display: flex; align-items: center; gap: var(--oi-space-2); flex-wrap: wrap; font: var(--oi-type-heading-4); margin: 0 0 var(--oi-space-2); }
+  .comp > div:first-child p { margin: 0 0 var(--oi-space-2); font: 400 14px/22px var(--oi-font-sans); color: var(--oi-text-muted); }
+  .comp > div:first-child code { font: 400 12px/18px var(--oi-font-mono); color: var(--oi-text-default); background: var(--oi-paper); padding: 1px 5px; border-radius: 5px; }
+  .demos { display: grid; gap: var(--oi-space-4); align-content: start; }
+  .demo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--oi-space-6); padding: var(--oi-space-6); border-radius: var(--oi-radius-xl); background: var(--oi-paper); }
+  .demo.white { background: var(--oi-background-surface); border: var(--oi-border-thin) solid var(--oi-border-subtle); }
+  .demo.scrim { background: var(--oi-grey-500); justify-content: center; }
+  .demo.center { justify-content: center; }
+  .demo.col { display: grid; align-items: start; gap: var(--oi-space-3); }
+  .ex { display: grid; gap: 6px; justify-items: start; }
+  .ex > small, .demo > small { font: var(--oi-type-caption); color: var(--oi-text-muted); }
+  .w240 { width: 240px; } .w320 { width: 320px; } .grow { flex: 1; min-width: 240px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--oi-space-4); }
+
+  /* Principles and inventory */
+  .cards { display: grid; gap: var(--oi-space-4); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--oi-space-8); }
+  .card { background: var(--oi-paper); border-radius: var(--oi-radius-xl); padding: var(--oi-space-6); }
+  .card h4 { font: var(--oi-type-heading-4); margin: 0 0 var(--oi-space-2); }
+  .card p { margin: 0; }
+  h3.sub { font: var(--oi-type-heading-3); margin: var(--oi-space-12) 0 var(--oi-space-4); }
+  table { border-collapse: collapse; width: 100%; font: 400 14px/22px var(--oi-font-sans); }
+  th, td { text-align: left; vertical-align: top; padding: 10px var(--oi-space-4) 10px 0; border-top: var(--oi-border-thin) solid var(--oi-border-subtle); }
+  thead th { border-top: 0; font: var(--oi-type-label); color: var(--oi-text-muted); }
+  td:first-child { font-weight: 500; white-space: nowrap; }
+  td:last-child { color: var(--oi-text-muted); }
+
+  /* Fake page content for the recording examples */
+  .page { position: relative; flex: 1; min-width: 300px; padding: var(--oi-space-8); border: var(--oi-border-thin) solid var(--oi-border-default); border-radius: var(--oi-radius-md); background: var(--oi-white); }
+  .page .bar { height: 12px; width: 60%; margin-bottom: 12px; border-radius: 6px; background: var(--oi-grey-100); }
+  .page .fake { display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 6px; background: var(--oi-grey-300); font: 500 13px/18px system-ui; }
+  .shot { background: repeating-linear-gradient(-45deg, var(--oi-grey-100) 0 6px, var(--oi-paper) 6px 12px); }
+  .app-icon { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; background: var(--bg); color: var(--fg); position: relative; }
+  .app-icon oi-logo { width: 46px; }
+  .app-icon .oi-tag { position: absolute; right: -8px; bottom: -8px; border: var(--oi-border-width) solid var(--oi-white); height: 26px; }
+
+  @media (max-width: 1000px) {
+    section { padding: var(--oi-space-6); }
+    .comp { grid-template-columns: 1fr; gap: var(--oi-space-4); }
+    .cards, .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <oi-logo></oi-logo>
+  <div>
+    <h1>Oi computer design system</h1>
+    <p>Draft. Built on the <a class="oi-link" href="branding.html">brand</a>. The popup and the review page of the extension are built from it.</p>
+  </div>
+  <nav>
+    <a href="#principles">Principles</a><a href="#actions">Actions</a><a href="#forms">Forms</a><a href="#structure">Structure</a>
+    <a href="#feedback">Feedback</a><a href="#recording">Recording</a><a href="#review">Review</a>
+  </nav>
+</header>
+
+<!--
+  How to edit:
+  - Change how a component looks in components.css. Change a colour, size or font in tokens.css.
+  - Each component on this page is a <div class="comp">: notes on the left, examples in <div class="demo"> on the right.
+  - Add class is-hover, is-focus or is-active to an example to show that state without the pointer.
+  - <oi-icon name="…">, <oi-logo> and <oi-spinner> come from elements.js.
+  - "New" marks a component the extension does not have today.
+-->
+
+<section id="principles">
+  <div class="num">01</div>
+  <h2>Principles</h2>
+  <p class="intro">How the brand becomes an interface. The logo is two heavy ink shapes on a flat colour, so the product is too: ink outlines, flat fills, no gradients and no soft shadows. White things that float above the page, such as menus and dialogs, get the same hard offset as the depth logo.</p>
+  <div class="cards">
+    <div class="card" style="background:var(--oi-green-mint)"><h4>One green button per view.</h4><p>Green fill is the main action: start, send, save. Everything else is white or has no fill. Chosen things (a ticked box, a selected row) are green too.</p></div>
+    <div class="card" style="background:var(--oi-red-tint)"><h4>Red is recording or an error.</h4><p>Nothing else is red. Delete buttons count: they are the one place a mistake cannot be undone.</p></div>
+    <div class="card" style="background:var(--oi-yellow-butter)"><h4>Yellow is what you pointed at.</h4><p>The outline on the page, the numbered pins, the highlighted words in a quote. It is the reviewer's marker pen.</p></div>
+    <div class="card" style="background:var(--oi-pink-blush)"><h4>Pink is rare.</h4><p>Only for "new". If a screen has pink on it every day, it has stopped working.</p></div>
+    <div class="card"><h4>Plain words on every button.</h4><p>A button that sends or shares names where it goes: "Send to Claude Code", never "Send". The tone of voice on the brand page applies to every label here.</p></div>
+  </div>
+
+  <h3 class="sub">What the extension uses today</h3>
+  <p class="intro">Listed from the current code so nothing is left without a design. The designs below start from the brand, not from how these look now.</p>
+  <table>
+    <thead><tr><th>Component</th><th>Where it is used today</th><th>On this page</th></tr></thead>
+    <tbody>
+      <tr><td>Button</td><td>Everywhere: start, send, replay, copy, delete, back</td><td>Actions</td></tr>
+      <tr><td>Popup menu with shortcuts</td><td>The toolbar popup: Start review, Reviews, Options, with 1, 2, 3 keys</td><td>Actions</td></tr>
+      <tr><td>"More" menu</td><td>Extra actions on a review and on a request</td><td>Actions</td></tr>
+      <tr><td>Text area</td><td>The wording of a request, and the text to copy to an agent by hand</td><td>Forms</td></tr>
+      <tr><td>Select</td><td>Options: choosing a provider for transcription and for requests</td><td>Forms</td></tr>
+      <tr><td>Checkbox</td><td>Selecting reviews in the library, one or all</td><td>Forms</td></tr>
+      <tr><td>Radio group</td><td>Choosing which element a request is about</td><td>Forms</td></tr>
+      <tr><td>Switch</td><td>"Include motion" on a request</td><td>Forms</td></tr>
+      <tr><td>Tabs</td><td>The main page: Reviews, Options, Getting started</td><td>Structure</td></tr>
+      <tr><td>Help tip</td><td>The "?" beside a label</td><td>Structure</td></tr>
+      <tr><td>Confirmation before deleting</td><td>Deleting a review, through the browser's own confirm box</td><td>Structure (dialog)</td></tr>
+      <tr><td>Notices: done, working, problem</td><td>The message area after any action, with a cancel button while working</td><td>Feedback</td></tr>
+      <tr><td>Connection status</td><td>The status line in Options: Allowed, Checking…, Status unavailable</td><td>Feedback</td></tr>
+      <tr><td>Tag</td><td>Small status labels on the recording page, such as microphone and access</td><td>Feedback</td></tr>
+      <tr><td>Setup steps</td><td>The connector guide, with a command to copy</td><td>Feedback</td></tr>
+      <tr><td>Recording state</td><td>The popup, the toolbar icon and the sharing indicator</td><td>Recording</td></tr>
+      <tr><td>Target and pins</td><td>The element pointed at, and numbered markers on the screenshot</td><td>Recording</td></tr>
+      <tr><td>Player and timeline</td><td>Replaying a review: track, playhead, pins, times</td><td>Review</td></tr>
+      <tr><td>Request</td><td>One spoken request: quote, target, editable wording</td><td>Review</td></tr>
+      <tr><td>Review row</td><td>The library: thumbnail, name, facts, date</td><td>Review</td></tr>
+    </tbody>
+  </table>
+  <p class="intro" style="margin-top:var(--oi-space-6)">Added because the system needs them: text, number and search fields, segmented control, disclosure, tooltip, dialog, toast, spinner and progress bar, empty state, recording bar and microphone level.</p>
+</section>
+
+<section id="actions">
+  <div class="num">02</div>
+  <h2>Actions</h2>
+  <p class="intro">Buttons, links and menus.</p>
+
+  <div class="comp">
+    <div><h3>Button</h3>
+      <p>Primary is green and there is one per view. It lifts on hover, the way the logo has depth, and presses flat. Secondary is white. Quiet has no outline until hover and is for rows of small actions.</p>
+      <p><code>.oi-button</code> <code>.primary</code> <code>.quiet</code> <code>.danger</code></p></div>
+    <div class="demos">
+      <div class="demo">
+        <div class="ex"><button class="oi-button primary">Start review</button><small>Primary</small></div>
+        <div class="ex"><button class="oi-button">Open library</button><small>Secondary</small></div>
+        <div class="ex"><button class="oi-button quiet">Cancel</button><small>Quiet</small></div>
+        <div class="ex"><button class="oi-button danger"><oi-icon name="trash"></oi-icon>Delete 3 reviews</button><small>Danger</small></div>
+        <div class="ex"><button class="oi-button quiet danger">Delete</button><small>Quiet danger</small></div>
+      </div>
+      <div class="demo">
+        <div class="ex"><button class="oi-button primary is-hover">Start review</button><small>Hover</small></div>
+        <div class="ex"><button class="oi-button primary is-active">Start review</button><small>Pressed</small></div>
+        <div class="ex"><button class="oi-button primary is-focus">Start review</button><small>Keyboard focus</small></div>
+        <div class="ex"><button class="oi-button primary" disabled>Start review</button><small>Disabled</small></div>
+        <div class="ex"><button class="oi-button primary" aria-busy="true"><oi-spinner></oi-spinner>Sending…</button><small>Working</small></div>
+        <div class="ex"><button class="oi-button is-hover">Open library</button><small>Secondary hover</small></div>
+      </div>
+      <div class="demo">
+        <div class="ex"><button class="oi-button primary sm">Save</button><small>Small, 32</small></div>
+        <div class="ex"><button class="oi-button primary">Save</button><small>Medium, 40</small></div>
+        <div class="ex"><button class="oi-button primary lg">Start review</button><small>Large, 48</small></div>
+        <div class="ex"><button class="oi-button primary"><oi-icon name="send"></oi-icon>Send to Claude Code</button><small>With icon</small></div>
+        <div class="ex"><button class="oi-button icon" aria-label="Copy"><oi-icon name="copy"></oi-icon></button><small>Icon only</small></div>
+        <div class="ex"><button class="oi-button quiet icon" aria-label="More"><oi-icon name="more"></oi-icon></button><small>Quiet icon</small></div>
+        <div class="ex"><button class="oi-button quiet icon sm" aria-label="Close"><oi-icon name="x"></oi-icon></button><small>Small icon</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Link</h3><p>Underlined ink. Hover runs a yellow marker over it. A button takes this look for a small action beside a status or other buttons; red when it removes something.</p><p><code>.oi-link</code> <code>.danger</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="ex"><span>Read <a class="oi-link" href="#actions">who can see shared screenshots</a>.</span><small>Default</small></div>
+      <div class="ex"><span>Read <a class="oi-link is-hover" href="#actions">who can see shared screenshots</a>.</span><small>Hover</small></div>
+      <div class="ex"><a class="oi-link danger" href="#actions">Remove key</a><small>Danger</small></div>
+      <div class="ex"><a class="oi-link danger is-hover" href="#actions">Remove key</a><small>Danger hover</small></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Menu</h3>
+      <p>A white panel with an ink outline. The toolbar popup is this menu with nothing around it; the "more" button opens the same thing.</p>
+      <p><code>.oi-menu</code> <code>.oi-menu-item</code> <code>.oi-kbd</code></p></div>
+    <div class="demos"><div class="demo" style="align-items:flex-start">
+      <div class="ex"><div class="oi-menu flat w240">
+        <button class="oi-menu-item strong"><oi-icon name="record" style="color:var(--oi-red)"></oi-icon>Start review<kbd class="oi-kbd">1</kbd></button>
+        <hr class="oi-divider">
+        <button class="oi-menu-item"><oi-icon name="list"></oi-icon>Reviews<kbd class="oi-kbd">2</kbd></button>
+        <button class="oi-menu-item is-hover"><oi-icon name="sliders"></oi-icon>Options<kbd class="oi-kbd">3</kbd></button>
+      </div><small>Toolbar popup</small></div>
+      <div class="ex"><div class="oi-menu flat w240">
+        <button class="oi-menu-item strong"><oi-icon name="stop" style="color:var(--oi-red)"></oi-icon>Stop and review<kbd class="oi-kbd">1</kbd></button>
+        <p class="oi-menu-note">Recording this tab and your microphone.</p>
+        <hr class="oi-divider">
+        <button class="oi-menu-item" disabled><oi-icon name="list"></oi-icon>Reviews<kbd class="oi-kbd">2</kbd></button>
+        <button class="oi-menu-item"><oi-icon name="sliders"></oi-icon>Options<kbd class="oi-kbd">3</kbd></button>
+      </div><small>Toolbar popup while recording</small></div>
+      <div class="ex"><div class="oi-menu w240">
+        <button class="oi-menu-item"><oi-icon name="replay"></oi-icon>Replay from here</button>
+        <button class="oi-menu-item"><oi-icon name="copy"></oi-icon>Copy as text</button>
+        <hr class="oi-divider">
+        <button class="oi-menu-item danger"><oi-icon name="trash"></oi-icon>Delete review</button>
+      </div><small>"More" menu, floating</small></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Keyboard key</h3><p>For shortcuts in menus and in help text.</p><p><code>.oi-kbd</code></p></div>
+    <div class="demos"><div class="demo">
+      <span>Press <kbd class="oi-kbd">Alt</kbd> <kbd class="oi-kbd">O</kbd> to open Oi, then <kbd class="oi-kbd">1</kbd> to start.</span>
+    </div></div>
+  </div>
+</section>
+
+<section id="forms">
+  <div class="num">03</div>
+  <h2>Forms</h2>
+  <p class="intro">Fields are white with an ink outline and slightly tighter corners than buttons, so the two never look alike.</p>
+
+  <div class="comp">
+    <div><h3>Text field <span class="oi-tag loud">New</span></h3>
+      <p>Label above, hint below. An error replaces the hint and says how to fix it.</p>
+      <p><code>.oi-field</code> <code>.oi-label</code> <code>.oi-input</code> <code>.oi-hint</code> <code>.oi-error</code></p></div>
+    <div class="demos">
+      <div class="demo" style="align-items:flex-start">
+        <label class="oi-field w240"><span class="oi-label">Project folder</span><input class="oi-input" value="~/code/shop"><span class="oi-hint">Where your agent is working.</span></label>
+        <label class="oi-field w240"><span class="oi-label">Project folder</span><input class="oi-input" placeholder="~/code/my-project"><span class="oi-hint">Empty, with a placeholder</span></label>
+        <label class="oi-field w240"><span class="oi-label">Project folder</span><input class="oi-input is-focus" value="~/code/shop"><span class="oi-hint">Keyboard focus</span></label>
+        <label class="oi-field w240"><span class="oi-label">Project folder</span><input class="oi-input" aria-invalid="true" value="~/code/shpo"><span class="oi-error"><oi-icon name="alert"></oi-icon>No folder with that name.</span></label>
+        <label class="oi-field w240"><span class="oi-label">Project folder</span><input class="oi-input" value="~/code/shop" disabled><span class="oi-hint">Disabled</span></label>
+        <label class="oi-field w240"><span class="oi-label">Pairing code <button class="oi-help" aria-label="Help">?</button></span><input class="oi-input" style="font:var(--oi-type-code)" value="0000-0000"><span class="oi-hint">With a help tip. Codes are in mono.</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Text area, select, number, search <span class="oi-tag loud">New: number, search</span></h3>
+      <p>The same outline and states as the text field.</p>
+      <p><code>textarea.oi-input</code> <code>select.oi-input</code> <code>.oi-input-icon</code></p></div>
+    <div class="demos"><div class="demo" style="align-items:flex-start">
+      <label class="oi-field w320"><span class="oi-label">Request</span><textarea class="oi-input" placeholder="Describe the change and what must stay the same"></textarea></label>
+      <label class="oi-field w240"><span class="oi-label">Send to</span><select class="oi-input"><option>Claude Code · shop</option><option>Claude Code · docs</option><option>Copy as text</option></select></label>
+      <label class="oi-field" style="width:120px"><span class="oi-label">Keep for (days)</span><input class="oi-input" type="number" value="30"></label>
+      <label class="oi-field w240"><span class="oi-label">Find a review</span><span class="oi-input-icon"><oi-icon name="search"></oi-icon><input class="oi-input" type="search" placeholder="Page or words you said"></span></label>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Checkbox and radio</h3>
+      <p>Chosen is green with an ink mark. The radio is the O from the logo: its hole closes when it is chosen.</p>
+      <p><code>.oi-option</code> <code>.oi-check</code> <code>.oi-radio</code></p></div>
+    <div class="demos"><div class="demo">
+      <label class="oi-option"><input class="oi-check" type="checkbox">Off</label>
+      <label class="oi-option"><input class="oi-check" type="checkbox" checked>On</label>
+      <label class="oi-option"><input class="oi-check" type="checkbox" id="some">Some</label>
+      <label class="oi-option"><input class="oi-check is-focus" type="checkbox" checked>Focus</label>
+      <label class="oi-option"><input class="oi-check" type="checkbox" checked disabled>Disabled</label>
+      <label class="oi-option"><input class="oi-radio" type="radio" name="r1">Off</label>
+      <label class="oi-option"><input class="oi-radio" type="radio" name="r1" checked>On</label>
+      <label class="oi-option"><input class="oi-radio" type="radio" name="r2" disabled>Disabled</label>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Choice group</h3>
+      <p>For options that need a sentence of explanation each. The chosen card gets the ink outline and a mint fill.</p>
+      <p><code>.oi-choices</code> <code>.oi-choice</code></p></div>
+    <div class="demos"><div class="demo"><fieldset class="oi-choices grow">
+      <legend>Turning speech into text</legend>
+      <label class="oi-choice"><input class="oi-radio" type="radio" name="speech" checked><div><strong>On this computer</strong><span>Nothing you say leaves your machine. Needs a one-time download.</span></div></label>
+      <label class="oi-choice"><input class="oi-radio" type="radio" name="speech"><div><strong>With a provider</strong><span>Faster on older machines. Your audio is sent to the provider you choose.</span></div></label>
+      <label class="oi-choice is-hover"><input class="oi-radio" type="radio" name="speech"><div><strong>Off</strong><span>Record the screen and pointer only.</span></div></label>
+    </fieldset></div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Switch</h3>
+      <p>For a setting that takes effect straight away. Use a checkbox when there is a Save button.</p>
+      <p><code>.oi-switch</code></p></div>
+    <div class="demos"><div class="demo">
+      <label class="oi-option"><input class="oi-switch" type="checkbox" role="switch">Record microphone</label>
+      <label class="oi-option"><input class="oi-switch" type="checkbox" role="switch" checked>Record microphone</label>
+      <label class="oi-option"><input class="oi-switch is-focus" type="checkbox" role="switch" checked>Focus</label>
+      <label class="oi-option"><input class="oi-switch" type="checkbox" role="switch" disabled>Disabled</label>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Segmented control <span class="oi-tag loud">New</span></h3>
+      <p>Two to four views of the same thing. The chosen one is ink, not green, so it never competes with the primary button.</p>
+      <p><code>.oi-segmented</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="oi-segmented" role="group" aria-label="Show"><button aria-pressed="true">Video</button><button aria-pressed="false">Screenshots</button><button aria-pressed="false" class="is-hover">Text</button></div>
+      <div class="oi-segmented" role="group" aria-label="Speed"><button aria-pressed="false">1×</button><button aria-pressed="true">1.5×</button><button aria-pressed="false">2×</button></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="structure">
+  <div class="num">04</div>
+  <h2>Structure</h2>
+  <p class="intro">Ways to split a page up and to put something on top of it.</p>
+
+  <div class="comp">
+    <div><h3>Tabs</h3><p>For the sections of a full page. A thick ink bar under the current one.</p><p><code>.oi-tabs</code> <code>.oi-tab</code></p></div>
+    <div class="demos"><div class="demo white"><div class="oi-tabs grow" role="tablist">
+      <button class="oi-tab" role="tab" aria-selected="true">Reviews <span class="oi-tag">12</span></button>
+      <button class="oi-tab is-hover" role="tab" aria-selected="false">Options</button>
+      <button class="oi-tab" role="tab" aria-selected="false">Getting started</button>
+    </div></div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Disclosure <span class="oi-tag loud">New</span></h3><p>Detail most people do not need: troubleshooting, advanced options.</p><p><code>details.oi-disclosure</code></p></div>
+    <div class="demos"><div class="demo col white">
+      <details class="oi-disclosure"><summary><oi-icon name="chevron-right"></oi-icon>The agent does not appear</summary><p>Check the connector is running, then reload the extension.</p></details>
+      <details class="oi-disclosure" open><summary><oi-icon name="chevron-right"></oi-icon>What gets sent</summary><p>The page address, the element you pointed at, what you said and the screenshots you chose to share.</p></details>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Tooltip and help tip <span class="oi-tag loud">New: tooltip</span></h3>
+      <p>Ink bubble, one sentence. A tooltip names an icon button; a help tip explains a field. Both open on keyboard focus too.</p>
+      <p><code>.oi-tooltip</code> <code>.oi-help</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="ex"><span class="oi-tooltip">Copy the command</span><button class="oi-button icon" aria-label="Copy"><oi-icon name="copy"></oi-icon></button></div>
+      <div class="ex"><span class="oi-tooltip">The code your agent printed when the connector started.</span><span class="oi-label">Pairing code <button class="oi-help is-hover" aria-label="Help">?</button></span></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Dialog <span class="oi-tag loud">New</span></h3>
+      <p>Only for a decision that cannot be undone. Replaces the browser's confirm box. The title is the question and the button repeats the action.</p>
+      <p><code>.oi-dialog</code> <code>.oi-dialog-actions</code></p></div>
+    <div class="demos"><div class="demo scrim"><div class="oi-dialog" role="alertdialog" aria-labelledby="dlg">
+      <h4 id="dlg">Delete 3 reviews?</h4>
+      <p>The recordings and screenshots are removed from this computer. This cannot be undone.</p>
+      <div class="oi-dialog-actions"><button class="oi-button quiet">Keep them</button><button class="oi-button danger">Delete 3 reviews</button></div>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="feedback">
+  <div class="num">05</div>
+  <h2>Feedback</h2>
+  <p class="intro">How Oi says what happened, what is happening and what to do next.</p>
+
+  <div class="comp">
+    <div><h3>Notice</h3>
+      <p>A soft fill and no outline, so it reads as a message and stays quieter than the controls around it. Sits in the page where the action happened.</p>
+      <p><code>.oi-notice</code> <code>.success</code> <code>.note</code> <code>.danger</code></p></div>
+    <div class="demos"><div class="demo col">
+      <div class="oi-notice success"><oi-icon name="check"></oi-icon><p>Changes saved.</p></div>
+      <div class="oi-notice"><oi-spinner></oi-spinner><p>Turning speech into text… <span style="color:var(--oi-text-muted)">about a minute left</span></p><button class="oi-button quiet sm">Cancel</button></div>
+      <div class="oi-notice note"><oi-icon name="info"></oi-icon><p><strong>No keyboard shortcut is set.</strong> Choose one in Chrome's extension shortcuts.</p><button class="oi-button quiet sm">Open shortcuts<oi-icon name="external"></oi-icon></button></div>
+      <div class="oi-notice danger"><oi-icon name="alert"></oi-icon><p><strong>Couldn't reach your agent.</strong> Check it's running, then try again.</p><button class="oi-button sm">Try again</button></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Toast <span class="oi-tag loud">New</span></h3>
+      <p>Confirms something that happened elsewhere or that you might want to undo. Bottom centre, gone after five seconds.</p>
+      <p><code>.oi-toast</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="oi-toast" role="status"><oi-icon name="check"></oi-icon>Sent to Claude Code.</div>
+      <div class="oi-toast" role="status">Review deleted. <a class="oi-link" href="#feedback">Undo</a></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Spinner and progress <span class="oi-tag loud">New</span></h3>
+      <p>The spinner is the O with its hole turning. Use it when the wait is short or unknown, the bar when you know how far along it is.</p>
+      <p><code>&lt;oi-spinner&gt;</code> <code>.oi-progress</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="ex"><oi-spinner></oi-spinner><small>20</small></div>
+      <div class="ex"><oi-spinner style="width:40px;height:40px"></oi-spinner><small>40</small></div>
+      <div class="ex"><oi-spinner style="width:72px;height:72px;color:var(--oi-green-deep)"></oi-spinner><small>72, full-page loading</small></div>
+      <div class="ex w240"><div class="oi-progress w240" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i style="width:62%"></i></div><small>Downloading the speech model · 62%</small></div>
+      <div class="ex w240"><div class="oi-progress busy w240" role="progressbar"><i></i></div><small>Length unknown</small></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Skeleton <span class="oi-tag loud">New</span></h3>
+      <p>Grey shapes that hold the place of content still on its way, so the page does not jump when it arrives. Size each one like what it stands for and hide them from screen readers.</p>
+      <p><code>.oi-skeleton</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="ex w240" aria-hidden="true" style="display:grid;gap:8px">
+        <span class="oi-skeleton" style="width:60%;height:14px"></span>
+        <span class="oi-skeleton" style="width:40%;height:10px"></span>
+        <span class="oi-skeleton" style="width:100%;height:72px"></span>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Status and tags</h3>
+      <p>Status is a dot with an ink ring and a word; never colour alone. Tags are small, soft and not pressable.</p>
+      <p><code>.oi-status</code> <code>.oi-tag</code></p></div>
+    <div class="demos"><div class="demo">
+      <span class="oi-status ok">Connected to Claude Code</span>
+      <span class="oi-status busy">Checking…</span>
+      <span class="oi-status bad">Not connected</span>
+      <span class="oi-status">Status unavailable</span>
+    </div><div class="demo">
+      <span class="oi-tag">3 requests</span><span class="oi-tag green">Sent</span><span class="oi-tag yellow">Draft</span><span class="oi-tag red">Not sent</span><span class="oi-tag pink">Beta</span><span class="oi-tag loud">New</span>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Steps</h3>
+      <p>Setup in order. Done is a green tick, the current step is ink, the rest wait in grey. Commands sit on ink with a copy button.</p>
+      <p><code>.oi-steps</code> <code>.oi-code</code></p></div>
+    <div class="demos"><div class="demo white"><ol class="oi-steps grow">
+      <li class="done"><strong>Install the connector</strong></li>
+      <li class="current"><strong>Start it in your project</strong><p>Run this in the folder your agent is working in.</p>
+        <div class="oi-code oi-inverse"><code>npm run connector</code><button class="oi-button quiet icon sm" aria-label="Copy"><oi-icon name="copy"></oi-icon></button></div></li>
+      <li><strong>Enter the pairing code</strong></li>
+    </ol></div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Empty state <span class="oi-tag loud">New</span></h3>
+      <p>The logo, one line that says what goes here, and the button that fills it. The one place inside the product where the copy can be cheeky.</p>
+      <p><code>.oi-empty</code></p></div>
+    <div class="demos"><div class="demo center"><div class="oi-empty grow">
+      <oi-logo></oi-logo><h4>Nothing to review yet.</h4><p>Open a page and say what's wrong. It will show up here.</p><button class="oi-button primary">Start review</button>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="recording">
+  <div class="num">06</div>
+  <h2>Recording</h2>
+  <p class="intro">Oi records a tab and a microphone, so the recording state has to be impossible to miss and one press to stop. These are the only components that use red without an error.</p>
+
+  <div class="comp">
+    <div><h3>Recording bar <span class="oi-tag loud">New</span></h3>
+      <p>Floats over the page being reviewed. Ink with a white edge, so it shows on light and dark sites. Says what is recorded, shows the microphone is hearing you, and Stop is always the same place.</p>
+      <p><code>.oi-recbar</code> <code>.oi-recdot</code> <code>.oi-meter</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="ex"><div class="oi-recbar oi-inverse"><span class="oi-recdot"></span>0:42
+        <span class="oi-meter" aria-label="Microphone level"><i style="--l:30%"></i><i style="--l:70%"></i><i style="--l:100%"></i><i style="--l:55%"></i><i style="--l:25%"></i></span>
+        <button class="oi-button quiet icon pill" aria-label="Pause"><oi-icon name="pause"></oi-icon></button>
+        <button class="oi-button danger pill"><oi-icon name="stop"></oi-icon>Stop</button></div><small>Recording</small></div>
+      <div class="ex"><div class="oi-recbar oi-inverse paused"><span class="oi-recdot"></span>Paused 0:42
+        <span class="oi-meter"><i></i><i></i><i></i><i></i><i></i></span>
+        <button class="oi-button quiet icon pill" aria-label="Resume"><oi-icon name="play"></oi-icon></button>
+        <button class="oi-button danger pill"><oi-icon name="stop"></oi-icon>Stop</button></div><small>Paused</small></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Target and pins</h3>
+      <p>The element you point at gets a yellow outline with an ink edge, so it shows on light and dark pages. Each thing you point at gets a numbered pin; the same number appears on the timeline and beside the request.</p>
+      <p><code>.oi-target</code> <code>.oi-pin</code></p></div>
+    <div class="demos"><div class="demo">
+      <div class="page"><div class="bar"></div><div class="bar" style="width:40%"></div><span class="fake oi-target"><span class="oi-pin">1</span>Add to basket</span></div>
+      <div class="ex"><span style="display:flex;gap:8px;align-items:center"><span class="oi-pin">1</span><span class="oi-pin">2</span><span class="oi-pin current">3</span><span class="oi-pin sm">4</span></span><small>Pin, current pin, small pin</small></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Toolbar icon</h3>
+      <p>Green tile when idle, ink tile with the closed red O while recording. A count shows reviews waiting to be sent.</p></div>
+    <div class="demos"><div class="demo">
+      <div class="ex"><div class="app-icon" style="--bg:var(--oi-green); --fg:var(--oi-ink)"><oi-logo></oi-logo></div><small>Idle</small></div>
+      <div class="ex"><div class="app-icon" style="--bg:var(--oi-ink); --fg:var(--oi-paper)"><oi-logo variant="recording"></oi-logo></div><small>Recording</small></div>
+      <div class="ex"><div class="app-icon" style="--bg:var(--oi-green); --fg:var(--oi-ink)"><oi-logo></oi-logo><span class="oi-tag loud">2</span></div><small>Reviews waiting</small></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="review">
+  <div class="num">07</div>
+  <h2>Review</h2>
+  <p class="intro">The pieces of the review page and the library, where a recording becomes requests for the agent.</p>
+
+  <div class="comp">
+    <div><h3>Timeline</h3>
+      <p>Play, a track with the pins where you pointed, and the time. Pressing a pin jumps to that moment.</p>
+      <p><code>.oi-timeline</code> <code>.oi-track</code> <code>.oi-time</code></p></div>
+    <div class="demos"><div class="demo white" style="padding-top:56px"><div class="oi-timeline grow">
+      <button class="oi-button icon" aria-label="Play"><oi-icon name="play"></oi-icon></button>
+      <span class="oi-time">0:18</span>
+      <div class="oi-track" style="--at:43%"><i></i><b></b>
+        <button class="oi-pin sm" style="--at:14%" aria-label="Request 1">1</button><button class="oi-pin sm current" style="--at:43%" aria-label="Request 2">2</button><button class="oi-pin sm" style="--at:78%" aria-label="Request 3">3</button></div>
+      <span class="oi-time">0:42</span>
+      <div class="oi-segmented" role="group" aria-label="Speed"><button aria-pressed="true">1×</button><button aria-pressed="false">2×</button></div>
+    </div></div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Request</h3>
+      <p>One thing you asked for: its pin, what you said with the words that matter marked in yellow, the element you pointed at, and the wording the agent will get. The one being played has the ink outline.</p>
+      <p><code>.oi-request</code> <code>.oi-quote</code> <code>.oi-chip</code></p></div>
+    <div class="demos"><div class="demo col">
+      <div class="oi-request current"><span class="oi-pin current">2</span><div>
+        <div class="oi-request-head"><span class="oi-time">0:18</span><button class="oi-button quiet icon sm" aria-label="More"><oi-icon name="more"></oi-icon></button></div>
+        <p class="oi-quote">"Oi, <mark>this button's too small</mark> and it's jammed against the price."</p>
+        <span><span class="oi-chip"><oi-icon name="target"></oi-icon>button.add-to-basket</span></span>
+        <textarea class="oi-input" aria-label="Request">Make the Add to basket button larger and add space between it and the price.</textarea>
+        <div class="oi-request-actions"><button class="oi-button quiet sm"><oi-icon name="replay"></oi-icon>Replay from here</button><button class="oi-button quiet sm">Reset to what you said</button></div>
+      </div></div>
+      <div class="oi-request"><span class="oi-pin">3</span><div>
+        <div class="oi-request-head"><span class="oi-time">0:31</span><button class="oi-button quiet icon sm" aria-label="More"><oi-icon name="more"></oi-icon></button></div>
+        <p class="oi-quote">"And the <mark>heading should be bolder</mark>."</p>
+        <span><span class="oi-chip"><oi-icon name="target"></oi-icon>h2.product-title</span></span>
+      </div></div>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Send bar</h3>
+      <p>Where the review goes and the one green button on the page. The button always names the destination.</p>
+      <p>Made from <code>select.oi-input</code> and <code>.oi-button.primary</code></p></div>
+    <div class="demos"><div class="demo">
+      <span class="oi-tag">3 requests</span>
+      <label class="oi-option" style="margin-left:auto"><input class="oi-check" type="checkbox" checked>Share 2 screenshots</label>
+      <select class="oi-input w240" aria-label="Send to"><option>Claude Code · shop</option></select>
+      <button class="oi-button primary"><oi-icon name="send"></oi-icon>Send to Claude Code</button>
+    </div></div>
+  </div>
+
+  <div class="comp">
+    <div><h3>Review row</h3>
+      <p>A review in the library. Ticking rows turns them mint and swaps the page's action for "Delete".</p>
+      <p><code>.oi-rows</code> <code>.oi-row</code> <code>.oi-thumb</code> <code>.oi-thumb.empty</code></p></div>
+    <div class="demos"><div class="demo white" style="padding:var(--oi-space-3)"><div class="oi-rows grow">
+      <div class="oi-row"><input class="oi-check" type="checkbox" aria-label="Select"><div class="oi-thumb shot"></div>
+        <div class="oi-row-text"><div class="oi-row-title">Product page <span class="oi-tag yellow">Draft</span></div><div class="oi-row-meta">shop.example/products/blue-mug · 0:42 · 3 requests</div></div>
+        <span class="oi-time">Today, 14:02</span><button class="oi-button quiet icon sm" aria-label="More"><oi-icon name="more"></oi-icon></button></div>
+      <div class="oi-row is-hover"><input class="oi-check" type="checkbox" aria-label="Select"><div class="oi-thumb shot"></div>
+        <div class="oi-row-text"><div class="oi-row-title">Checkout <span class="oi-tag green">Sent</span></div><div class="oi-row-meta">shop.example/checkout · 1:15 · 5 requests</div></div>
+        <span class="oi-time">Yesterday</span><button class="oi-button quiet icon sm" aria-label="More"><oi-icon name="more"></oi-icon></button></div>
+      <div class="oi-row"><input class="oi-check" type="checkbox" checked aria-label="Select"><div class="oi-thumb shot"></div>
+        <div class="oi-row-text"><div class="oi-row-title">Home page <span class="oi-tag red">Not sent</span></div><div class="oi-row-meta">shop.example · 0:20 · 1 request</div></div>
+        <span class="oi-time">26 December</span><button class="oi-button quiet icon sm" aria-label="More"><oi-icon name="more"></oi-icon></button></div>
+      <div class="oi-row"><input class="oi-check" type="checkbox" aria-label="Select"><div class="oi-thumb empty"></div>
+        <div class="oi-row-text"><div class="oi-row-title">Pricing</div><div class="oi-row-meta">shop.example/pricing · No frame, so the mark stands in</div></div>
+        <span class="oi-time">20 November</span><button class="oi-button quiet icon sm" aria-label="More"><oi-icon name="more"></oi-icon></button></div>
+    </div></div></div>
+  </div>
+</section>
+
+</div>
+<script src="elements.js"></script>
+<script>document.getElementById("some").indeterminate = true;</script>
+</body>
+</html>

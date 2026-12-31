@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["chrome", "node"],
+    "outDir": "build/labs",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "rootDir": "."
+  },
+  "files": [
+    "experiments/channel.ts",
+    "experiments/channel-test.ts",
+    "experiments/picker.ts",
+    "experiments/benchmark.ts"
+  ]
+}

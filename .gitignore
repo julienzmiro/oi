@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+dist/
+.env*
+.local/
+*.webm
+reviews/
+recordings/
+*.pem
+*.key
+*.mp4
+*.wav
+*.m4a
+*.log
+release/
+/build/

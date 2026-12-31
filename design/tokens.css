@@ -1,0 +1,123 @@
+/*
+ * Oi computer brand tokens (draft).
+ * Mirrors the Figma variables in the collections "oi / colour", "oi / roles" and "oi / size",
+ * and the text styles named "oi/…". Build with the role tokens, not the palette.
+ */
+:root {
+  /* Palette */
+  --oi-green-mint: #d5fbe1;
+  --oi-green: #1bea5b;
+  --oi-green-hover: #14cf4e;
+  --oi-green-deep: #0a7a33;
+
+  --oi-pink-blush: #fbe3ef;
+  --oi-pink: #ff2e93;
+  --oi-pink-deep: #c2166b;
+
+  --oi-yellow-butter: #fff4a8;
+  --oi-yellow: #ffe100;
+  --oi-yellow-ochre: #7a6400;
+
+  --oi-red-tint: #fde4e2;
+  --oi-red: #e5261f;
+  --oi-red-deep: #b81a14;
+
+  --oi-white: #ffffff;
+  --oi-paper: #f2f2f5;
+  --oi-grey-50: #ebebef;
+  --oi-grey-100: #e3e3e8;
+  --oi-grey-300: #c8c8d0;
+  --oi-grey-500: #8e8e98;
+  --oi-grey-600: #5f5f68;
+  --oi-grey-800: #3a3a40;
+  --oi-ink: #1c1c1f;
+
+  /* Roles */
+  --oi-background-page: var(--oi-paper);
+  --oi-background-surface: var(--oi-white);
+  --oi-background-inverse: var(--oi-ink);
+
+  --oi-text-default: var(--oi-ink);
+  --oi-text-muted: var(--oi-grey-600);
+  --oi-text-disabled: var(--oi-grey-500);
+  --oi-text-on-inverse: var(--oi-paper);
+  --oi-text-on-primary: var(--oi-ink);
+  --oi-text-on-danger: var(--oi-white);
+
+  --oi-border-subtle: var(--oi-grey-100);
+  --oi-border-default: var(--oi-grey-300);
+  --oi-border-strong: var(--oi-ink);
+  --oi-border-focus: var(--oi-ink);
+
+  --oi-action-primary: var(--oi-green);
+  --oi-action-primary-hover: var(--oi-green-hover);
+  --oi-action-primary-disabled: var(--oi-grey-100);
+  --oi-action-secondary-hover: var(--oi-grey-50);
+
+  --oi-status-recording: var(--oi-red);
+  --oi-status-danger: var(--oi-red);
+  --oi-status-danger-text: var(--oi-red-deep);
+  --oi-status-danger-surface: var(--oi-red-tint);
+  --oi-status-success-text: var(--oi-green-deep);
+  --oi-status-success-surface: var(--oi-green-mint);
+
+  --oi-accent-shout: var(--oi-pink);
+  --oi-accent-shout-surface: var(--oi-pink-blush);
+  --oi-accent-shout-text: var(--oi-pink-deep);
+  --oi-accent-note: var(--oi-yellow);
+  --oi-accent-note-surface: var(--oi-yellow-butter);
+  --oi-accent-note-text: var(--oi-yellow-ochre);
+
+  /* Spacing */
+  --oi-space-1: 4px;
+  --oi-space-2: 8px;
+  --oi-space-3: 12px;
+  --oi-space-4: 16px;
+  --oi-space-6: 24px;
+  --oi-space-8: 32px;
+  --oi-space-12: 48px;
+  --oi-space-16: 64px;
+  --oi-space-24: 96px;
+
+  /* Corner radius */
+  --oi-radius-sm: 8px;
+  --oi-radius-md: 12px;
+  --oi-radius-lg: 16px;
+  --oi-radius-xl: 24px;
+  --oi-radius-2xl: 40px;
+  --oi-radius-pill: 999px;
+
+  /* Borders */
+  --oi-border-thin: 1px;
+  --oi-border-width: 2px;
+
+  /* Type: font shorthand is weight size/line-height family */
+  --oi-font-sans: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --oi-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --oi-type-display: 900 160px/160px var(--oi-font-sans);
+  --oi-type-heading-1: 900 72px/80px var(--oi-font-sans);
+  --oi-type-heading-2: 700 40px/48px var(--oi-font-sans);
+  --oi-type-heading-3: 700 28px/36px var(--oi-font-sans);
+  --oi-type-heading-4: 700 20px/28px var(--oi-font-sans);
+  --oi-type-body-large: 400 22px/34px var(--oi-font-sans);
+  --oi-type-body: 400 16px/24px var(--oi-font-sans);
+  --oi-type-body-strong: 500 16px/24px var(--oi-font-sans);
+  --oi-type-label: 500 14px/20px var(--oi-font-sans);
+  --oi-type-caption: 500 12px/16px var(--oi-font-sans);
+  --oi-type-code: 400 14px/22px var(--oi-font-mono);
+
+  /* Controls: the height of buttons, fields and menu items */
+  --oi-control-sm: 32px;
+  --oi-control-md: 40px;
+  --oi-control-lg: 48px;
+
+  /* Depth: the hard offset from the logo, never a soft shadow. Pop sits under white things that float (menus, dialogs). Lift is the main button on hover. */
+  --oi-shadow-pop: -4px 4px 0 var(--oi-ink);
+  --oi-shadow-lift: -3px 3px 0 var(--oi-ink);
+
+  /* Motion */
+  --oi-motion-fast: 120ms;
+  --oi-motion: 200ms;
+  --oi-ease: cubic-bezier(0.3, 0, 0.2, 1);
+}

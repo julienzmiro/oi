@@ -1,0 +1,48 @@
+/* Shared by the popup and the review page. The values are in tokens.css and
+   the components in components.css, both copied from design/ by the build. */
+@font-face {
+  font-family: "Rubik";
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("fonts/rubik-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+/* The brand has no dark theme, so the pages stay light. */
+:root {
+  color-scheme: light;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--oi-background-page);
+  color: var(--oi-text-default);
+  font: var(--oi-type-body);
+}
+[hidden] {
+  display: none !important;
+}
+/* The keyboard ring. components.css takes it off buttons and links, which show
+   their hover look instead. */
+:focus-visible {
+  outline: var(--oi-border-width) solid var(--oi-focus, var(--oi-border-focus));
+  outline-offset: 2px;
+}
+oi-logo {
+  display: inline-block;
+  line-height: 0;
+}
+oi-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}

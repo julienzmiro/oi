@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Fieldwork · Account</title>
+  <style>
+    body {
+      font: 16px system-ui;
+      padding: 24px;
+    }
+    .card,
+    td,
+    th {
+      padding: 12px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid;
+    }
+    svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+    input,
+    textarea,
+    [contenteditable] {
+      display: block;
+      margin: 8px 0;
+      padding: 8px;
+      border: 1px solid;
+    }
+  </style>
+  <!-- Markup a production app might ship: few roles, few names, repeats. -->
+  <div id="app">
+    <div class="css-1x2y3z topbar">
+      <a
+        class="nav-link sc-a1b2c3d4"
+        href="/account/settings?token=not-for-export#billing"
+        >Settings</a
+      >
+      <button title="Close"><svg viewBox="0 0 1 1"></svg></button>
+      <button aria-labelledby="menu-label" id="radix-12345">
+        <svg viewBox="0 0 1 1"></svg>
+      </button>
+      <span id="menu-label" hidden>Open menu</span>
+      <img
+        alt="Fieldwork logo"
+        width="24"
+        height="24"
+        src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+      />
+    </div>
+    <div class="grid">
+      <div class="card plan_card__a1B2c">
+        <div class="card__title">Starter</div>
+        <div class="btn btn-primary" role="button">Buy</div>
+      </div>
+    </div>
+    <section aria-label="Invoices">
+      <table id="invoices">
+        <tr>
+          <th>Month</th>
+          <th></th>
+        </tr>
+        <tr>
+          <td>January</td>
+          <td><button class="row-action">Edit</button></td>
+        </tr>
+        <tr>
+          <td>February</td>
+          <td><button class="row-action">Edit</button></td>
+        </tr>
+        <tr>
+          <td>March</td>
+          <td><button class="row-action">Edit</button></td>
+        </tr>
+      </table>
+    </section>
+    <form id="profile">
+      <label for="email">Email address</label>
+      <input id="email" name="email" value="not-for-export@example.invalid" />
+      <label
+        >Display name <input name="display" value="not-for-export name"
+      /></label>
+      <input name="search" placeholder="Search invoices" />
+      <textarea name="bio">not-for-export bio</textarea>
+      <div contenteditable="true" aria-label="Notes" class="editor">
+        <p>not-for-export draft</p>
+      </div>
+    </form>
+    <section class="plans" style="padding: 12px">
+      <article>
+        <h3>Solo</h3>
+        <p class="pitch">
+          Everything one person needs to send invoices, track time and keep
+          clients informed without opening a spreadsheet or chasing anyone for
+          an answer.
+        </p>
+      </article>
+      <article>
+        <h3>Studio</h3>
+        <p>For teams.</p>
+      </article>
+    </section>
+    <user-card></user-card>
+  </div>
+  <script>
+    customElements.define(
+      "user-card",
+      class extends HTMLElement {
+        connectedCallback() {
+          this.attachShadow({ mode: "open" }).innerHTML =
+            '<div class="inner"><button class="follow">Follow</button></div>';
+        }
+      },
+    );
+  </script>
+</html>

@@ -1,0 +1,42 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["chrome"],
+    "outDir": "dist",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "files": [
+    "src/contracts.ts",
+    "src/models.ts",
+    "src/target.ts",
+    "src/portable.ts",
+    "src/worker.ts",
+    "src/action.ts",
+    "src/popup.ts",
+    "src/guide.ts",
+    "src/agents.ts",
+    "src/badge.ts",
+    "src/live.ts",
+    "src/liveView.ts",
+    "src/pauses.ts",
+    "src/ago.ts",
+    "src/inference.ts",
+    "src/library.ts",
+    "src/probe.ts",
+    "src/speech.ts",
+    "src/review.ts",
+    "src/client.ts",
+    "src/ui.ts",
+    "src/settings.ts",
+    "src/libraryView.ts",
+    "src/processing.ts",
+    "src/deliveryView.ts",
+    "src/replay.ts",
+    "src/timeline.ts",
+    "src/frames.ts",
+    "src/evidence.ts",
+    "src/selection.ts",
+    "src/editor.ts",
+    "src/recorder.ts"
+  ]
+}

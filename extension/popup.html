@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Oi computer</title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="components.css" />
+<link rel="stylesheet" href="app.css" />
+<style>
+  /* The popup is the menu with nothing around it: Chrome draws the frame. */
+  body {
+    width: 240px;
+    background: var(--oi-background-surface);
+  }
+  .oi-menu {
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  #start:enabled oi-icon {
+    color: var(--oi-status-recording);
+  }
+  .oi-menu-note {
+    overflow-wrap: anywhere;
+  }
+</style>
+<div class="oi-menu flat">
+  <button id="start" class="oi-menu-item strong" aria-keyshortcuts="1">
+    <oi-icon name="record"></oi-icon>Start review<kbd
+      class="oi-kbd"
+      aria-hidden="true"
+      >1</kbd
+    >
+  </button>
+  <p id="hint" class="oi-menu-note" role="status" hidden></p>
+  <p id="waiting" class="oi-menu-note" role="status" hidden></p>
+  <hr class="oi-divider" />
+  <button id="reviews" class="oi-menu-item" aria-keyshortcuts="2">
+    <oi-icon name="list"></oi-icon>Reviews<kbd class="oi-kbd" aria-hidden="true"
+      >2</kbd
+    >
+  </button>
+  <button id="options" class="oi-menu-item" aria-keyshortcuts="3">
+    <oi-icon name="sliders"></oi-icon>Options<kbd
+      class="oi-kbd"
+      aria-hidden="true"
+      >3</kbd
+    >
+  </button>
+</div>
+<script src="elements.js"></script>
+<script type="module" src="popup.js"></script>

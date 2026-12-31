@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oi computer brand</title>
+<!-- Fonts: Rubik and JetBrains Mono, loaded from Google Fonts. The only network requests this page makes. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!-- All colours, sizes and type styles come from tokens.css. Change a value there and this page follows. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--oi-background-page); color: var(--oi-text-default); font: var(--oi-type-body); }
+  a { color: inherit; }
+  code { font: var(--oi-type-code); background: var(--oi-paper); padding: 1px 6px; border-radius: 6px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: var(--oi-space-8) var(--oi-space-6) var(--oi-space-24); }
+
+  /* Page header */
+  .top { display: flex; align-items: center; gap: var(--oi-space-6); flex-wrap: wrap; padding: var(--oi-space-6) 0 var(--oi-space-8); }
+  .top oi-logo { --w: 84px; }
+  .top h1 { font: var(--oi-type-heading-3); margin: 0; }
+  .top p { margin: 0; color: var(--oi-text-muted); }
+  .top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--oi-space-2); }
+  .top nav a { font: var(--oi-type-label); text-decoration: none; padding: 6px 12px; border-radius: var(--oi-radius-pill); background: var(--oi-background-surface); }
+  .top nav a:hover { background: var(--oi-green); }
+
+  /* Sections */
+  section { background: var(--oi-background-surface); border-radius: var(--oi-radius-2xl); padding: var(--oi-space-12); margin-bottom: var(--oi-space-8); }
+  section > .num { font: var(--oi-type-label); color: var(--oi-text-muted); }
+  section > h2 { font: 900 56px/60px var(--oi-font-sans); margin: 4px 0 var(--oi-space-4); }
+  section > .intro { font: 400 18px/28px var(--oi-font-sans); max-width: 760px; margin: 0 0 var(--oi-space-8); }
+  h3 { font: var(--oi-type-heading-3); margin: var(--oi-space-12) 0 var(--oi-space-4); }
+  .muted { color: var(--oi-text-muted); }
+
+  /* Tiles */
+  .grid { display: grid; gap: var(--oi-space-6); grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+  .tile { margin: 0; }
+  .tile > div { border-radius: var(--oi-radius-xl); min-height: var(--tile-h, 200px); display: grid; place-items: center; padding: var(--oi-space-6); background: var(--bg, var(--oi-paper)); color: var(--fg, var(--oi-ink)); overflow: hidden; }
+  .tile figcaption { font: var(--oi-type-label); color: var(--oi-text-muted); margin-top: var(--oi-space-2); }
+  .tile oi-logo { --w: min(100%, var(--logo-w, 190px)); }
+  .tile img { width: min(100%, var(--logo-w, 190px)); display: block; }
+  oi-logo { display: inline-block; line-height: 0; width: var(--w, auto); }
+  oi-logo svg { display: block; width: var(--w, auto); height: var(--h, auto); overflow: visible; }
+
+  .sizes { display: flex; align-items: flex-end; gap: var(--oi-space-6); flex-wrap: wrap; }
+  .sizes span { display: grid; gap: 6px; font: var(--oi-type-caption); color: var(--oi-text-muted); }
+  .sizes oi-logo { --w: auto; color: var(--oi-ink); }
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--oi-space-3); font: var(--oi-type-body-strong); text-align: left; width: 100%; }
+
+  /* Colour */
+  .families { display: grid; gap: var(--oi-space-6); grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .family h4 { font: 700 20px/28px var(--oi-font-sans); margin: 0 0 var(--oi-space-2); }
+  .family .stack { border-radius: var(--oi-radius-xl); overflow: hidden; border: 1px solid var(--oi-border-subtle); }
+  .sw { padding: var(--oi-space-4); display: flex; flex-direction: column; justify-content: flex-end; min-height: 76px; font: var(--oi-type-label); }
+  .sw.core { min-height: 150px; }
+  .sw .hex { font: var(--oi-type-caption); opacity: .85; }
+  .family .role { font: 700 18px/26px var(--oi-font-sans); margin: var(--oi-space-4) 0 2px; }
+  .family p { margin: 0; color: var(--oi-text-muted); font: var(--oi-type-label); }
+  .cards { display: grid; gap: var(--oi-space-6); grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+  .card { background: var(--bg, var(--oi-paper)); border-radius: var(--oi-radius-xl); padding: var(--oi-space-6); }
+  .card h4 { font: 700 20px/28px var(--oi-font-sans); margin: 0 0 var(--oi-space-2); }
+  .card p { margin: 0; }
+
+  /* Type */
+  .spec { display: grid; gap: var(--oi-space-8); }
+  .spec small { display: block; font: var(--oi-type-caption); color: var(--oi-text-muted); margin-bottom: 6px; }
+  .spec p, .spec pre { margin: 0; }
+  .t-display { font: var(--oi-type-display); font-size: min(160px, 11.5vw); line-height: 1; }
+  .t-h1 { font: var(--oi-type-heading-1); font-size: min(72px, 7vw); line-height: 1.1; }
+  .t-h2 { font: var(--oi-type-heading-2); }
+  .t-h3 { font: var(--oi-type-heading-3); }
+  .t-body-l { font: var(--oi-type-body-large); max-width: 760px; }
+  .t-body { font: var(--oi-type-body); max-width: 620px; }
+  .t-label { font: var(--oi-type-label); }
+  .t-caption { font: var(--oi-type-caption); }
+  .t-code { font: var(--oi-type-code); }
+
+  /* Voice */
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: var(--oi-space-4) var(--oi-space-4) var(--oi-space-4) 0; border-top: 1px solid var(--oi-border-subtle); }
+  thead th { border-top: 0; font: var(--oi-type-label); }
+  td:first-child { color: var(--oi-text-muted); font: var(--oi-type-label); width: 16%; }
+  td.say { font: 500 20px/28px var(--oi-font-sans); width: 44%; }
+  td.not { font: 400 20px/28px var(--oi-font-sans); color: var(--oi-text-muted); }
+
+  /* In use */
+  .poster { border-radius: var(--oi-radius-xl); padding: var(--oi-space-8); min-height: 340px; display: flex; flex-direction: column; justify-content: space-between; gap: var(--oi-space-8); background: var(--bg); color: var(--fg); }
+  .poster p { font: 900 clamp(34px, 4.4vw, 60px)/1 var(--oi-font-sans); margin: 0; }
+  .poster oi-logo { --w: 110px; }
+  .ui { display: flex; align-items: center; gap: var(--oi-space-4); flex-wrap: wrap; background: var(--oi-paper); border-radius: var(--oi-radius-xl); padding: var(--oi-space-6); margin-top: var(--oi-space-6); }
+  .btn { font: var(--oi-type-body-strong); border: 0; border-radius: var(--oi-radius-md); padding: 12px 20px; background: var(--oi-action-primary); color: var(--oi-text-on-primary); cursor: pointer; }
+  .btn:hover { background: var(--oi-action-primary-hover); }
+  .btn:focus-visible, .btn.secondary:focus-visible { outline: var(--oi-border-width) solid var(--oi-border-focus); outline-offset: 2px; }
+  .btn.secondary { background: transparent; box-shadow: inset 0 0 0 var(--oi-border-width) var(--oi-border-strong); color: var(--oi-text-default); }
+  .btn.secondary:hover { background: var(--oi-grey-100); }
+  .pill { font: var(--oi-type-body-strong); border-radius: var(--oi-radius-pill); padding: 12px 20px; display: inline-flex; align-items: center; gap: 10px; }
+  .pill.rec { background: var(--oi-status-recording); color: var(--oi-text-on-danger); }
+  .pill.rec::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .pill.new { background: var(--oi-accent-shout); color: var(--oi-ink); }
+  .note { font: var(--oi-type-body-strong); background: var(--oi-accent-note); border-radius: var(--oi-radius-md); padding: 12px 20px; }
+  .error { font: var(--oi-type-body); background: var(--oi-status-danger-surface); color: var(--oi-status-danger-text); border-radius: var(--oi-radius-md); padding: 12px 20px; }
+  .icon { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; background: var(--bg); color: var(--fg); }
+  .icon oi-logo { --w: 46px; }
+  .icons { display: flex; gap: var(--oi-space-4); margin-left: auto; }
+  .icons figure { margin: 0; display: grid; gap: 6px; justify-items: center; font: var(--oi-type-caption); color: var(--oi-text-muted); }
+
+  /* Foundations */
+  .neutrals { display: grid; gap: var(--oi-space-4); grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .neutrals .sw { border-radius: var(--oi-radius-lg); border: 1px solid var(--oi-border-subtle); min-height: 96px; }
+  .neutrals p { margin: 6px 0 0; font: var(--oi-type-caption); color: var(--oi-text-muted); }
+  .roles { columns: 3; column-gap: var(--oi-space-8); }
+  .roles div { display: grid; grid-template-columns: 28px 1fr auto; gap: var(--oi-space-3); align-items: center; padding: 6px 0; break-inside: avoid; font: var(--oi-type-label); }
+  .roles i { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--oi-border-subtle); }
+  .roles span:last-child { color: var(--oi-text-muted); font: var(--oi-type-caption); }
+  .scale { display: flex; align-items: flex-end; gap: var(--oi-space-6); flex-wrap: wrap; }
+  .scale span { display: grid; gap: 6px; justify-items: start; font: var(--oi-type-caption); color: var(--oi-text-muted); }
+  .scale i { display: block; background: var(--oi-ink); }
+  .scale i.r { width: 72px; height: 72px; background: var(--oi-paper); border: var(--oi-border-width) solid var(--oi-ink); }
+
+  @media (max-width: 1000px) {
+    .grid, .cards { --cols: 2 !important; }
+    .families { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .neutrals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .roles { columns: 1; }
+    section { padding: var(--oi-space-6); }
+    .icons { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <oi-logo></oi-logo>
+  <div>
+    <h1>Oi computer brand</h1>
+    <p>Draft. Values live in <code>tokens.css</code>. Components are on the <a href="design-system.html">design system</a> page.</p>
+  </div>
+  <nav>
+    <a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#on-colour">On colour</a><a href="#type">Type</a>
+    <a href="#voice">Voice</a><a href="#in-use">In use</a><a href="#patterns">Patterns</a><a href="#foundations">Foundations</a>
+  </nav>
+</header>
+
+<!--
+  The logo is drawn by the <oi-logo> element defined in elements.js.
+    <oi-logo></oi-logo>                              flat, takes the text colour around it
+    <oi-logo color="green"></oi-logo>                flat, in a palette colour
+    <oi-logo variant="recording"></oi-logo>          the O closed and red
+    <oi-logo variant="depth" face="pink" depth="28"></oi-logo>
+    <oi-logo pattern="dots" face="green" pattern-color="ink" i-pattern="lines"></oi-logo>
+  Colours are palette names from tokens.css (green, pink, yellow, ink, paper, mint …).
+  Patterns: stripes, dots, lines, waves, zigzag, beans.
+-->
+
+<section id="logo">
+  <div class="num">01</div>
+  <h2>Logo</h2>
+  <p class="intro">A fat O and a small i, drawn by hand. The O is also the record button: while Oi is recording, the hole in the O closes and it turns red. The word "computer" is optional and only appears at large sizes.</p>
+  <div class="grid" style="--cols:3; --tile-h:300px; --logo-w:260px">
+    <figure class="tile"><div><oi-logo></oi-logo></div><figcaption>Mark</figcaption></figure>
+    <figure class="tile"><div><img src="logo/oi-lockup.svg" alt="Oi computer"></div><figcaption>With the word</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink); --fg:var(--oi-paper)"><div><oi-logo></oi-logo></div><figcaption>Reversed</figcaption></figure>
+  </div>
+  <div class="grid" style="--cols:4; --tile-h:230px; margin-top:var(--oi-space-6)">
+    <figure class="tile"><div><oi-logo variant="recording"></oi-logo></div><figcaption>Recording: the O closes and turns red</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-green-mint)"><div><oi-logo variant="depth"></oi-logo></div><figcaption>With depth</figcaption></figure>
+    <figure class="tile"><div><div class="sizes">
+      <span><oi-logo style="--h:64px"></oi-logo>64</span><span><oi-logo style="--h:48px"></oi-logo>48</span>
+      <span><oi-logo style="--h:32px"></oi-logo>32</span><span><oi-logo style="--h:24px"></oi-logo>24</span>
+      <span><oi-logo style="--h:16px"></oi-logo>16</span>
+    </div></div><figcaption>Small sizes: the same drawing down to 16 px</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink); --fg:var(--oi-paper)"><div><ul class="rules">
+      <li>One drawing at every size, down to 16 px.</li>
+      <li>With depth: 64 px and up.</li>
+      <li>Under 64 px: drop the word.</li>
+      <li>Never stretch, tilt or redraw it.</li>
+      <li>Flat in the product, depth for brand moments.</li>
+    </ul></div><figcaption>Rules of thumb</figcaption></figure>
+  </div>
+</section>
+
+<section id="colour">
+  <div class="num">02</div>
+  <h2>Colour</h2>
+  <p class="intro">Three loud colours, each with a soft tint and a deep step, on a base of ink and paper. Green leads. Pick one loud colour for the job in front of you. Red sits apart: it means recording, or that something went wrong.</p>
+  <div class="families">
+    <div class="family"><h4>Green</h4><div class="stack">
+      <div class="sw" data-token="green-mint">Mint</div><div class="sw core" data-token="green">Green</div><div class="sw" data-token="green-deep">Deep green</div></div>
+      <div class="role">Go</div><p>The default. Primary buttons, the app icon, success, anything that says carry on.</p></div>
+    <div class="family"><h4>Pink</h4><div class="stack">
+      <div class="sw" data-token="pink-blush">Blush</div><div class="sw core" data-token="pink">Pink</div><div class="sw" data-token="pink-deep">Deep pink</div></div>
+      <div class="role">Shout</div><p>Launches, marketing and the one thing on a page that has to be seen first.</p></div>
+    <div class="family"><h4>Yellow</h4><div class="stack">
+      <div class="sw" data-token="yellow-butter">Butter</div><div class="sw core" data-token="yellow">Yellow</div><div class="sw" data-token="yellow-ochre">Ochre</div></div>
+      <div class="role">Note</div><p>Highlights, tips and annotations: whatever is being pointed at on a page.</p></div>
+    <div class="family"><h4>Neutral</h4><div class="stack">
+      <div class="sw" data-token="white">White</div><div class="sw" data-token="paper">Paper</div><div class="sw core" data-token="ink">Ink</div></div>
+      <div class="role">Read</div><p>Ink on paper or white for all text. Most of every screen is these three.</p></div>
+    <div class="family"><h4>Red</h4><div class="stack">
+      <div class="sw" data-token="red-tint">Red tint</div><div class="sw core" data-token="red">Red</div><div class="sw" data-token="red-deep">Deep red</div></div>
+      <div class="role">Recording and errors</div><p>The recording state (the closed O, the recording pill, the stop button) and errors. Never decoration.</p></div>
+  </div>
+  <div class="cards" style="margin-top:var(--oi-space-8)">
+    <div class="card"><h4>One loud colour per surface.</h4><p>Pick green, pink or yellow for a screen or a poster, then pair it with its tint and with ink. Mixing two is for stickers and launches.</p></div>
+    <div class="card"><h4>Loud colours are fills, not text.</h4><p>Green and yellow disappear as text on white. For coloured text or thin lines, use the deep step.</p></div>
+    <div class="card"><h4>Ink text on every colour.</h4><p>Ink passes contrast on all three loud colours and their tints. Use white text only on ink, the deep steps and red.</p></div>
+  </div>
+</section>
+
+<section id="on-colour">
+  <div class="num">03</div>
+  <h2>Logo on colour</h2>
+  <p class="intro">Ink on a colour, or a colour on ink. The mark is always one flat colour, with two exceptions: the red O while recording, and the depth version.</p>
+  <div class="grid">
+    <figure class="tile"><div><oi-logo></oi-logo></div><figcaption>Ink on paper</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-green)"><div><oi-logo></oi-logo></div><figcaption>Ink on green</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-pink)"><div><oi-logo></oi-logo></div><figcaption>Ink on pink</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-yellow)"><div><oi-logo></oi-logo></div><figcaption>Ink on yellow</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink); --fg:var(--oi-paper)"><div><oi-logo></oi-logo></div><figcaption>Paper on ink</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink)"><div><oi-logo color="green"></oi-logo></div><figcaption>Green on ink</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink)"><div><oi-logo color="pink"></oi-logo></div><figcaption>Pink on ink</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink)"><div><oi-logo color="yellow"></oi-logo></div><figcaption>Yellow on ink</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-green-mint)"><div><oi-logo variant="depth" face="green"></oi-logo></div><figcaption>Depth: green on mint</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-pink-blush)"><div><oi-logo variant="depth" face="pink"></oi-logo></div><figcaption>Depth: pink on blush</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-yellow-butter)"><div><oi-logo variant="depth" face="yellow"></oi-logo></div><figcaption>Depth: yellow on butter</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink); --fg:var(--oi-paper)"><div><oi-logo variant="recording"></oi-logo></div><figcaption>Recording on ink</figcaption></figure>
+  </div>
+</section>
+
+<section id="type">
+  <div class="num">04</div>
+  <h2>Typography</h2>
+  <p class="intro">One family does everything. Rubik has the same soft, heavy shapes as the mark, and enough weights to go from a poster headline to a tooltip. JetBrains Mono is for code only.</p>
+  <div class="spec">
+    <div><small>Display · Rubik Black · 160 / 160</small><p class="t-display">Oi, computer.</p></div>
+    <div><small>Heading 1 · Rubik Black · 72 / 80</small><p class="t-h1">Type less, Oi more.</p></div>
+    <div><small>Heading 2 · Rubik Bold · 40 / 48</small><p class="t-h2">Record a review in one take</p></div>
+    <div><small>Heading 3 · Rubik Bold · 28 / 36</small><p class="t-h3">What your agent receives</p></div>
+    <div><small>Body large · Rubik Regular · 22 / 34</small><p class="t-body-l">Open a page, press record and say what's wrong while you point at it. Oi sends your agent the page, the element you pointed at and what you said, so it can make the change.</p></div>
+    <div><small>Body · Rubik Regular · 16 / 24</small><p class="t-body">Nothing to review yet. Open a page and say what's wrong.</p></div>
+    <div><small>Label · Rubik Medium · 14 / 20</small><p class="t-label">Start review</p></div>
+    <div><small>Caption · Rubik Medium · 12 / 16</small><p class="t-caption">Recorded 28 December · 0:42 · 3 notes</p></div>
+    <div><small>Code · JetBrains Mono Regular · 14 / 22</small><pre class="t-code">.button-primary {
+  border-radius: 12px;
+}</pre></div>
+  </div>
+  <div class="cards" style="--cols:5; margin-top:var(--oi-space-12)">
+    <div class="card"><h4>One family.</h4><p>Rubik for everything, JetBrains Mono for code only.</p></div>
+    <div class="card"><h4>Black is for a few words.</h4><p>Display and Heading 1 only. Never a paragraph.</p></div>
+    <div class="card"><h4>Sentence case.</h4><p>No all caps. The logo is the only thing that shouts.</p></div>
+    <div class="card"><h4>Tight headlines, roomy body.</h4><p>About 110% line height for headlines, 155% for body.</p></div>
+    <div class="card"><h4>Left-aligned.</h4><p>Centre only short headlines on posters.</p></div>
+  </div>
+</section>
+
+<section id="voice">
+  <div class="num">05</div>
+  <h2>Tone of voice</h2>
+  <p class="intro">Oi sounds like a sharp colleague leaning over your shoulder: quick, direct and a bit cheeky, and completely straight about what is being recorded.</p>
+  <div class="cards" style="--cols:4">
+    <div class="card" style="--bg:var(--oi-green-mint)"><h4>Cheeky, not rude</h4><p>The joke is on the bug, never on the person. One wink per screen is plenty.</p></div>
+    <div class="card" style="--bg:var(--oi-pink-blush)"><h4>Short and plain</h4><p>Say it the way you would say it out loud. No jargon, no hype, no exclamation marks.</p></div>
+    <div class="card" style="--bg:var(--oi-yellow-butter)"><h4>Straight about recording</h4><p>Always say what is recorded, where it goes and how to stop. Never joke about listening.</p></div>
+    <div class="card"><h4>You and your agent</h4><p>Oi is the go-between. Talk to the person, and give the agent the credit for the fix.</p></div>
+  </div>
+  <h3>Say this, not this</h3>
+  <table>
+    <thead><tr><th></th><th>Say this</th><th class="muted">Not this</th></tr></thead>
+    <tbody>
+      <tr><td>Headline</td><td class="say">Oi, that button's off.</td><td class="not">Leverage AI-powered feedback workflows.</td></tr>
+      <tr><td>Start button</td><td class="say">Start review</td><td class="not">Unleash the magic</td></tr>
+      <tr><td>While recording</td><td class="say">Recording this tab and your microphone. Stop any time.</td><td class="not">We're all ears!</td></tr>
+      <tr><td>After sending</td><td class="say">Sent to your agent.</td><td class="not">Woohoo! Your feedback is on its way!</td></tr>
+      <tr><td>Error</td><td class="say">Couldn't reach your agent. Check it's running, then try again.</td><td class="not">Oops! Something went wrong.</td></tr>
+      <tr><td>Empty state</td><td class="say">Nothing to review yet. Open a page and say what's wrong.</td><td class="not">No data available.</td></tr>
+    </tbody>
+  </table>
+  <h3>Lines in use</h3>
+  <div class="cards">
+    <div class="card"><h4>Type less, Oi more.</h4><p>The catch phrase. A sign-off for stickers, footers and the end of a video. Pair it with a plain description wherever someone meets Oi for the first time.</p></div>
+    <div class="card"><h4>Say it. Your agent gets it.</h4><p>The plain description, for first contact: the store listing, the top of the landing page.</p></div>
+    <div class="card"><h4>Oi, that button's off.</h4><p>The headline pattern: "Oi," followed by the kind of thing you would say out loud about a page.</p></div>
+  </div>
+</section>
+
+<section id="in-use">
+  <div class="num">06</div>
+  <h2>In use</h2>
+  <p class="intro">Sample pieces to test the system, not finished designs. Each one uses a single loud colour with ink.</p>
+  <div class="cards">
+    <div class="poster" style="--bg:var(--oi-green); --fg:var(--oi-ink)"><p>Oi, that button's off.</p><oi-logo></oi-logo></div>
+    <div class="poster" style="--bg:var(--oi-pink); --fg:var(--oi-ink)"><p>Oi, this should be bigger.</p><oi-logo></oi-logo></div>
+    <div class="poster" style="--bg:var(--oi-ink); --fg:var(--oi-yellow)"><p>Type less,<br>Oi more.</p><oi-logo></oi-logo></div>
+  </div>
+  <div class="ui">
+    <button class="btn">Start review</button>
+    <button class="btn secondary">Open library</button>
+    <span class="pill rec">Recording 0:42</span>
+    <span class="note">Note: the spacing is off here</span>
+    <span class="pill new">New</span>
+    <span class="error">Couldn't reach your agent. Check it's running, then try again.</span>
+    <div class="icons">
+      <figure><div class="icon" style="--bg:var(--oi-green); --fg:var(--oi-ink)"><oi-logo></oi-logo></div>Idle</figure>
+      <figure><div class="icon" style="--bg:var(--oi-ink); --fg:var(--oi-paper)"><oi-logo variant="recording"></oi-logo></div>Recording</figure>
+    </div>
+  </div>
+</section>
+
+<section id="patterns">
+  <div class="num">07</div>
+  <h2>Patterns</h2>
+  <p class="intro">First drafts. A pattern fills the letters and never changes their outline. Each one uses a single loud colour with ink, and the i usually stays solid so the mark still reads at a glance.</p>
+  <div class="grid">
+    <figure class="tile"><div><oi-logo pattern="stripes" face="ink" pattern-color="green"></oi-logo></div><figcaption>Stripes</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink)"><div><oi-logo pattern="dots" face="green" pattern-color="ink"></oi-logo></div><figcaption>Dots</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-green)"><div><oi-logo pattern="lines" face="ink" pattern-color="green"></oi-logo></div><figcaption>Lines</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink)"><div><oi-logo pattern="waves" face="pink" pattern-color="ink"></oi-logo></div><figcaption>Waves</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-yellow)"><div><oi-logo pattern="zigzag" face="ink" pattern-color="yellow"></oi-logo></div><figcaption>Zigzag</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-pink-blush)"><div><oi-logo pattern="beans" face="pink" pattern-color="ink" i-color="ink"></oi-logo></div><figcaption>Beans: the hole of the O, repeated</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-green-mint)"><div><oi-logo variant="depth" face="green" pattern="stripes" pattern-color="ink"></oi-logo></div><figcaption>Depth with stripes</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-pink-blush)"><div><oi-logo variant="depth" face="pink" pattern="dots" pattern-color="ink"></oi-logo></div><figcaption>Depth with dots</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-yellow-butter)"><div><oi-logo variant="depth" face="yellow" pattern="waves" pattern-color="ink"></oi-logo></div><figcaption>Depth with waves</figcaption></figure>
+    <figure class="tile" style="--bg:var(--oi-ink)"><div><oi-logo pattern="dots" i-pattern="lines" face="green" pattern-color="ink"></oi-logo></div><figcaption>Both letters: dots and lines</figcaption></figure>
+  </div>
+</section>
+
+<section id="foundations">
+  <div class="num">08</div>
+  <h2>Foundations</h2>
+  <p class="intro">The values behind the system, read live from <code>tokens.css</code>. Build with the roles, not the raw colours.</p>
+  <h3 style="margin-top:0">Neutrals</h3>
+  <div class="neutrals">
+    <div><div class="sw" data-token="paper">paper</div><p>Page background</p></div>
+    <div><div class="sw" data-token="grey-50">grey-50</div><p>Hover on white and quiet buttons</p></div>
+    <div><div class="sw" data-token="grey-100">grey-100</div><p>Dividers, disabled fills</p></div>
+    <div><div class="sw" data-token="grey-300">grey-300</div><p>Borders</p></div>
+    <div><div class="sw" data-token="grey-500">grey-500</div><p>Icons, placeholders. Not for text.</p></div>
+    <div><div class="sw" data-token="grey-600">grey-600</div><p>Secondary text</p></div>
+    <div><div class="sw" data-token="grey-800">grey-800</div><p>Text on tints, hover on ink</p></div>
+    <div><div class="sw" data-token="ink">ink</div><p>Text, the logo, dark surfaces</p></div>
+  </div>
+  <h3>Colour roles</h3>
+  <div class="roles" id="roles"></div>
+  <h3>Spacing</h3>
+  <div class="scale" id="spacing"></div>
+  <h3>Corner radius</h3>
+  <div class="scale" id="radius"></div>
+</section>
+
+</div>
+
+<script src="elements.js"></script>
+<script>
+// ---------- Swatches and tables, read from tokens.css
+const root = getComputedStyle(document.documentElement);
+const value = name => root.getPropertyValue("--oi-" + name).trim();
+const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 140; };
+for (const el of document.querySelectorAll("[data-token]")) {
+  const hex = value(el.dataset.token);
+  el.style.background = hex;
+  el.style.color = light(hex) ? "var(--oi-ink)" : "var(--oi-white)";
+  el.insertAdjacentHTML("beforeend", `<span class="hex">${hex.toUpperCase()}</span>`);
+}
+const PALETTE = ["green-mint", "green", "green-hover", "green-deep", "pink-blush", "pink", "pink-deep", "yellow-butter", "yellow", "yellow-ochre", "red-tint", "red", "red-deep", "white", "paper", "grey-50", "grey-100", "grey-300", "grey-500", "grey-600", "grey-800", "ink"];
+const ROLES = ["background-page", "background-surface", "background-inverse", "text-default", "text-muted", "text-disabled", "text-on-inverse", "text-on-primary", "text-on-danger", "border-subtle", "border-default", "border-strong", "border-focus", "action-primary", "action-primary-hover", "action-primary-disabled", "action-secondary-hover", "status-recording", "status-danger", "status-danger-text", "status-danger-surface", "status-success-text", "status-success-surface", "accent-shout", "accent-shout-surface", "accent-shout-text", "accent-note", "accent-note-surface", "accent-note-text"];
+document.getElementById("roles").innerHTML = ROLES.map(r => {
+  const hex = value(r), from = PALETTE.find(p => value(p).toLowerCase() === hex.toLowerCase()) || hex;
+  return `<div><i style="background:${hex}"></i><span>${r}</span><span>${from}</span></div>`;
+}).join("");
+document.getElementById("spacing").innerHTML = ["1", "2", "3", "4", "6", "8", "12", "16", "24"].map(k => {
+  const v = value("space-" + k); return `<span><i style="width:${v};height:${v}"></i>${parseInt(v)}</span>`;
+}).join("");
+document.getElementById("radius").innerHTML = [["sm", "inputs"], ["md", "buttons"], ["lg", "cards"], ["xl", "tiles"], ["2xl", "sections"], ["pill", "pills, tags"]].map(([k, use]) => {
+  const v = value("radius-" + k); return `<span><i class="r" style="border-radius:${v};${k === "pill" ? "width:120px" : ""}"></i>${k} · ${parseInt(v) > 100 ? "full" : parseInt(v)} · ${use}</span>`;
+}).join("");
+</script>
+</body>
+</html>

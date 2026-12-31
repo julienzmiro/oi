@@ -1,0 +1,913 @@
+<!doctype html><meta charset="utf-8" /><title>Oi computer</title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="components.css" />
+<link rel="stylesheet" href="app.css" />
+<style>
+  /* The layout of the review page. Colours, type and the look of every
+     control come from the design system. */
+  body {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+  }
+  /* The mark with depth, 64 px as the brand asks, and the tabs at its
+     right. review.ts gives the mark one of three colours each time the page
+     loads. The page stays paper. */
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    /* The foot of the tabs is on the foot of the mark. */
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 8px 0;
+  }
+  h1 {
+    margin: 0;
+    line-height: 0;
+  }
+  h1 oi-logo {
+    --h: 64px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font: var(--oi-type-heading-4);
+  }
+  img,
+  video {
+    max-width: 100%;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .muted {
+    color: var(--oi-text-muted);
+    font: var(--oi-type-label);
+    font-weight: 400;
+  }
+
+  /* Messages. Progress and problems sit in a bar above the page. A
+     confirmation is a toast at its foot. */
+  #status {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+  #status > .oi-notice {
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  #status span {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+  }
+  #status :is(.oi-button, .link) {
+    flex: none;
+  }
+  #status > .oi-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 5;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 32px));
+    padding-block: 10px;
+    transform: translateX(-50%);
+    /* It only tells. What is under it can still be clicked. */
+    pointer-events: none;
+  }
+
+  /* Options and Getting started: white cards on the page. */
+  .option-group,
+  .guide section,
+  main > section {
+    margin: 16px 0;
+    padding: 24px;
+    border-radius: var(--oi-radius-lg);
+    background: var(--oi-background-surface);
+  }
+  .option-group p,
+  .guide p {
+    margin: 0 0 12px;
+  }
+  .option-group > :last-child,
+  .guide section > :last-child {
+    margin-bottom: 0;
+  }
+  .option-group .oi-notice {
+    margin: 12px 0 0;
+  }
+  .option-group .oi-notice + .row {
+    margin-top: 16px;
+  }
+  .option-group .oi-label {
+    margin: 16px 0 6px;
+  }
+  .option-group select {
+    max-width: 420px;
+  }
+  .connector-title {
+    display: inline-block;
+    margin-right: 8px;
+  }
+  .connector-title + .oi-tag {
+    vertical-align: 3px;
+  }
+  /* A key: its buttons in a row, its sentences on lines of their own. */
+  .option-group fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    border: var(--oi-border-width) solid var(--oi-border-default);
+    border-radius: var(--oi-radius-md);
+  }
+  /* Revoke, Check connector and Remove key are links in their row. */
+  .option-group .link {
+    font: inherit;
+    font-weight: 500;
+  }
+  .option-group legend {
+    padding: 0 6px;
+    font: var(--oi-type-body-strong);
+  }
+  .option-group fieldset p {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+  .option-group fieldset p:empty {
+    display: none;
+  }
+  /* The connector steps: a numbered marker, then what to do under it. */
+  .steps {
+    counter-reset: step;
+  }
+  .steps > .step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 4px;
+    font: var(--oi-type-body-strong);
+  }
+  .steps > .step::before,
+  .numbered h2::before {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: var(--oi-border-width) solid var(--oi-ink);
+    border-radius: 50%;
+    background: var(--oi-ink);
+    color: var(--oi-text-on-inverse);
+    font: 700 13px/1 var(--oi-font-sans);
+  }
+  .steps > .step::before {
+    counter-increment: step;
+    content: counter(step);
+  }
+  .steps > .step ~ :not(.step, .status-footer),
+  .steps > .step ~ #connector-setup > * {
+    margin-left: 40px;
+  }
+  .steps > .step ~ #connector-setup {
+    margin-left: 0;
+  }
+  .oi-code {
+    margin-bottom: 12px;
+  }
+  .status-footer {
+    margin-top: 20px !important;
+    padding-top: 16px;
+    border-top: var(--oi-border-thin) solid var(--oi-border-subtle);
+  }
+
+  /* The getting-started tab. A finished step shows the green tick. */
+  .numbered {
+    counter-reset: guide;
+  }
+  .guide h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .numbered h2::before {
+    counter-increment: guide;
+    content: counter(guide);
+  }
+  .numbered section:has(.oi-tag.done) h2::before {
+    content: "";
+    background: var(--oi-green) var(--oi-image-check) center / 16px no-repeat;
+  }
+  .guide ol {
+    margin: 0 0 12px;
+    padding-left: 24px;
+  }
+  .guide li {
+    margin: 6px 0;
+  }
+  .guide p svg {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+    fill: currentColor;
+  }
+
+  /* The help tip opens its tooltip on hover and on keyboard focus. */
+  .oi-help {
+    position: relative;
+    vertical-align: 1px;
+  }
+  .oi-help:hover::after,
+  .oi-help:focus-visible::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 24px;
+    left: 0;
+    z-index: 2;
+    width: max-content;
+    max-width: 300px;
+    padding: 6px 10px;
+    border-radius: var(--oi-radius-sm);
+    background: var(--oi-background-inverse);
+    color: var(--oi-text-on-inverse);
+    font: var(--oi-type-label);
+    text-align: left;
+  }
+
+  /* The recording tab. Stop is the only red control. */
+  .recording .row {
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .recording .time {
+    min-width: 44px;
+    font: 500 20px/28px var(--oi-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .recording .row .quiet {
+    margin-left: auto;
+  }
+  .recording p {
+    margin: 0 0 8px;
+  }
+
+  /* The library. A row: tick, frame, page and date, length and requests,
+     menu. */
+  .oi-empty oi-logo {
+    color: var(--oi-ink);
+  }
+  .bulk {
+    gap: 16px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+  }
+  .oi-rows {
+    padding: 12px;
+    border-radius: var(--oi-radius-lg);
+    background: var(--oi-background-surface);
+  }
+  .review {
+    cursor: pointer;
+  }
+  .review .thumb {
+    object-position: top;
+  }
+  .review .about p {
+    margin: 4px 0 0;
+    font: var(--oi-type-label);
+    font-weight: 400;
+  }
+  .review button.name {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .review button.name:hover,
+  .review button.name:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* The question before deleting. */
+  .oi-dialog::backdrop {
+    background: rgb(28 28 31 / 0.5);
+  }
+
+  /* A ⋯ button and the menu it opens. */
+  .menu {
+    position: relative;
+  }
+  .menu summary {
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu > .oi-menu {
+    position: absolute;
+    right: 0;
+    z-index: 3;
+    width: max-content;
+    max-width: min(360px, 90vw);
+    margin-top: 6px;
+  }
+  .oi-menu-item {
+    white-space: nowrap;
+  }
+
+  /* The review: replay and timeline on the left, one panel on the right. */
+  /* The header, the bar for problems and progress under it, then the
+     replay and the panel. The bar comes before the page in the markup and
+     stays out of it, so it works while the page is inert. The page's parts
+     are laid out here, with the header ordered before the bar. */
+  body.reviewing {
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 440px;
+    max-width: none;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+  }
+  .reviewing .masthead {
+    display: none;
+  }
+  /* A problem or progress is a banner under the header, from edge to edge,
+     as the sharing banner is at the header's foot. Its button follows its
+     words. */
+  .reviewing #status {
+    grid-column: 1 / -1;
+  }
+  /* The header's menus open over the banner under it. */
+  .reviewing header {
+    position: relative;
+    z-index: 5;
+  }
+  .reviewing #status > .oi-notice {
+    margin: 0;
+    /* The icon stands under the icon of the back button. */
+    padding: 8px 16px 8px 26px;
+    /* A line under it, as under the header, so it ends where the panel
+       starts. */
+    border-bottom: var(--oi-border-thin) solid var(--oi-border-subtle);
+    border-radius: 0;
+    font: var(--oi-type-label);
+    font-weight: 400;
+  }
+  /* Progress is mint, so it stands apart from the paper under the replay. */
+  .reviewing #status > .progress {
+    background: var(--oi-status-success-surface);
+  }
+  .reviewing #status > .oi-notice span {
+    flex: 0 1 auto;
+  }
+  .reviewing #status > .oi-notice .oi-button {
+    margin: -4px 0;
+  }
+  /* Dismiss and Stop sharing are links in the type of their banner. */
+  :is(#status, header .sharing) .link {
+    font: inherit;
+    font-weight: 500;
+  }
+  /* Over the foot of the replay, clear of the timeline and its pins. */
+  .reviewing #status > .oi-toast {
+    left: calc((100vw - 440px) / 2);
+    bottom: 112px;
+    max-width: min(560px, calc(100vw - 472px));
+  }
+  .reviewing main {
+    display: contents;
+  }
+  header {
+    order: -1;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--oi-background-surface);
+    border-bottom: var(--oi-border-thin) solid var(--oi-border-subtle);
+  }
+  header .title {
+    flex: 1;
+    min-width: 0;
+    margin: 0 8px;
+  }
+  header .title strong {
+    display: block;
+    font: var(--oi-type-body-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  header .waiting,
+  header .sharing {
+    flex: 0 0 100%;
+    margin: 0;
+    color: var(--oi-text-muted);
+    font: var(--oi-type-label);
+    font-weight: 400;
+  }
+  header .waiting {
+    overflow-wrap: anywhere;
+  }
+  /* Shown for as long as this review shares screenshots: a green banner
+     across the foot of the header, from edge to edge. */
+  header .sharing {
+    flex-basis: calc(100% + 32px);
+    align-items: center;
+    margin: 4px -16px -12px;
+    /* The icon stands under the icon of the back button. */
+    padding: 8px 16px 8px 26px;
+    border-radius: 0;
+    color: var(--oi-text-default);
+  }
+  header .sharing[hidden] {
+    display: none;
+  }
+  /* Stop sharing follows the words, not the far edge. */
+  header .sharing span {
+    min-width: 0;
+  }
+  header .sharing .link {
+    flex: none;
+  }
+  /* While a new recording is processed, shapes stand in for the header's
+     back button, title and buttons, and for a request in the panel. */
+  header .pending {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header .pending div {
+    flex: 1;
+    display: grid;
+    gap: 8px;
+    /* The height of the title and the line under it. */
+    padding: 6px 0;
+    margin: 0 8px;
+  }
+  .side .pending {
+    display: grid;
+    gap: 12px;
+    padding-top: 12px;
+  }
+  .side .pending .gap {
+    margin-top: 16px;
+  }
+  /* The send button and, while agents wait, the caret that lists them. */
+  .send {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .send .oi-menu-item {
+    display: block;
+    padding: 8px 10px;
+    white-space: normal;
+  }
+  .send .oi-menu-item small {
+    display: block;
+    color: var(--oi-text-muted);
+    font: var(--oi-type-caption);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  #outgoing {
+    resize: vertical;
+    font: var(--oi-type-code);
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+  }
+  .screen {
+    --oi-focus: var(--oi-green);
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--oi-radius-md);
+    background: var(--oi-background-inverse);
+  }
+  .screen video,
+  .screen canvas,
+  .enlarged,
+  .enlarged img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+  }
+  .screen video {
+    cursor: pointer;
+  }
+  .screen canvas {
+    pointer-events: none;
+  }
+  .enlarged {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--oi-background-inverse);
+    outline-offset: -4px;
+    cursor: zoom-out;
+  }
+  /* Choosing the frame a screenshot shows. */
+  .frames .strip {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .frame {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 3px;
+    border: var(--oi-border-width) solid transparent;
+    border-radius: var(--oi-radius-sm);
+    background: none;
+    color: var(--oi-text-muted);
+    font: var(--oi-type-caption);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .frame:focus-visible {
+    background: var(--oi-grey-100);
+  }
+  .frame canvas {
+    display: block;
+    width: 176px;
+    height: auto;
+    border-radius: 5px;
+    background: var(--oi-background-inverse);
+  }
+  .frame[aria-current="true"] {
+    border-color: var(--oi-border-strong);
+    color: var(--oi-text-default);
+  }
+  .frames .row {
+    margin-top: 4px;
+  }
+  /* The replay controls: play, the time, a track to seek on and under it a
+     lane with one numbered pin per request. */
+  .timeline {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding-right: 11px;
+  }
+  .timeline > button,
+  .timeline .time {
+    grid-row: 1 / span 2;
+  }
+  .timeline .time {
+    margin-right: 11px;
+  }
+  .time {
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    grid-area: 1 / 3;
+    position: relative;
+    height: 14px;
+    margin: 6px 0;
+    border: var(--oi-border-width) solid var(--oi-ink);
+    border-radius: var(--oi-radius-pill);
+    background: var(--oi-background-surface);
+    cursor: pointer;
+    touch-action: none;
+  }
+  .track .fill {
+    height: 100%;
+    border-radius: var(--oi-radius-pill) 0 0 var(--oi-radius-pill);
+    background: var(--oi-green);
+  }
+  .track .head {
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border: var(--oi-border-width) solid var(--oi-ink);
+    border-radius: 50%;
+    background: var(--oi-background-surface);
+  }
+  .pins {
+    grid-area: 2 / 3;
+    position: relative;
+    height: 30px;
+    cursor: pointer;
+  }
+  .pin,
+  .ghost {
+    position: absolute;
+    top: 4px;
+    margin: 0 0 0 -11px;
+    padding: 0;
+    cursor: pointer;
+  }
+  /* A blank request is a problem, so its pin is red. */
+  .pin[data-blank] {
+    background: var(--oi-status-danger);
+    color: var(--oi-text-on-danger);
+  }
+  .pin[data-blank].current {
+    background: var(--oi-red-deep);
+  }
+  .ghost {
+    border-style: dashed;
+    background: var(--oi-background-surface);
+    pointer-events: none;
+  }
+  .side {
+    padding: 8px 16px 24px;
+    overflow-y: auto;
+    background: var(--oi-background-surface);
+    border-left: var(--oi-border-thin) solid var(--oi-border-subtle);
+  }
+  .side section > div,
+  .side section > details {
+    margin-top: 10px;
+  }
+  .side p {
+    margin: 8px 0;
+  }
+  .side .oi-help:hover::after,
+  .side .oi-help:focus-visible::after {
+    left: -120px;
+    max-width: 260px;
+  }
+  .heading {
+    position: sticky;
+    top: -8px;
+    z-index: 1;
+    justify-content: space-between;
+    padding: 8px 0;
+    background: var(--oi-background-surface);
+  }
+  .heading h2 {
+    margin: 0;
+  }
+  .heading .remove {
+    margin-left: auto;
+  }
+  /* The parts of a request: Request, Target and Screenshot. */
+  .side h3 {
+    margin: 16px 0 6px;
+    font: var(--oi-type-body-strong);
+  }
+  .side h3 + div {
+    margin: 0;
+  }
+  textarea.request {
+    field-sizing: content;
+    /* Room for two lines, so it reads as a place to write. It grows from there. */
+    min-height: 72px;
+    resize: none;
+  }
+  .side .oi-quote {
+    padding-left: 12px;
+    border-left: 4px solid var(--oi-accent-note);
+  }
+  .advice {
+    margin: 6px 0 0;
+  }
+  .target .oi-chip {
+    min-width: 0;
+  }
+  .target .current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The open choices: a box with Done at its foot. */
+  .target .choices {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 12px;
+    border: var(--oi-border-width) solid var(--oi-border-default);
+    border-radius: var(--oi-radius-md);
+  }
+  .target .choices p {
+    margin: 0;
+  }
+  .target [role="radiogroup"] {
+    display: grid;
+    gap: 8px;
+  }
+  .target .oi-option {
+    display: flex;
+    font: var(--oi-type-label);
+    font-weight: 400;
+  }
+  .target .foot {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .screenshot img,
+  .screenshot video {
+    display: block;
+    border: var(--oi-border-thin) solid var(--oi-border-default);
+    border-radius: var(--oi-radius-sm);
+  }
+  .screenshot img {
+    cursor: zoom-in;
+  }
+  .screenshot small {
+    display: block;
+    margin: 8px 0 4px;
+    color: var(--oi-text-muted);
+    font: var(--oi-type-caption);
+  }
+  .screenshot .row {
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .screenshot .link {
+    font: var(--oi-type-label);
+  }
+  .screenshot > .link {
+    margin-top: 12px;
+  }
+  .screenshot .motion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .motion .oi-option {
+    font: var(--oi-type-label);
+  }
+  /* A transcript line, its time and what can be done with it. */
+  .line {
+    padding: 12px 0;
+    border-top: var(--oi-border-thin) solid var(--oi-border-subtle);
+  }
+  .line p {
+    margin: 0 0 6px;
+  }
+  .line .row {
+    gap: 12px;
+    font: var(--oi-type-label);
+  }
+  button.link {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  /* Change and Reset are links under their field. After button.link, whose margin
+     and size they replace. */
+  button.change,
+  button.reset {
+    display: block;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: var(--oi-type-label);
+  }
+  @media (max-width: 900px) {
+    body.reviewing {
+      grid-template: none / minmax(0, 1fr);
+      height: auto;
+    }
+    .screen {
+      aspect-ratio: var(--ratio, 16 / 9);
+    }
+    .side {
+      border-left: 0;
+    }
+    .reviewing #status > .oi-toast {
+      left: 50%;
+      bottom: 24px;
+      max-width: calc(100vw - 32px);
+    }
+  }
+</style>
+<div class="masthead">
+  <h1 aria-label="Oi computer">
+    <oi-logo variant="depth" face="green" aria-hidden="true"></oi-logo>
+  </h1>
+</div>
+<div id="status"></div>
+<main></main>
+<template id="guide">
+  <div class="numbered">
+    <section>
+      <h2>
+        Pin Oi to the toolbar
+        <span id="pinned" class="tag oi-tag" role="status" hidden></span>
+      </h2>
+      <p>
+        Click the Extensions button
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path
+            d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"
+          />
+        </svg>
+        to the right of the address bar, then the pin next to
+        <strong>Oi computer</strong>. You start and stop every recording from
+        this icon, so keep it within reach.
+      </p>
+    </section>
+    <section>
+      <h2>
+        Allow the microphone
+        <span id="microphone" class="tag oi-tag" role="status" hidden></span>
+      </h2>
+      <p>
+        Oi turns what you say into requests. Allow the microphone now and your
+        first recording starts without a detour. Your voice is recorded only
+        while a review is running.
+      </p>
+      <button id="allow" class="oi-button primary">Allow microphone</button>
+    </section>
+    <section>
+      <h2>
+        Connect your agent
+        <span id="access" class="tag oi-tag" role="status"
+          >Recommended · Apple Silicon Mac</span
+        >
+      </h2>
+      <p>
+        With the connector your agent sees the screenshot of each request, not
+        only its text. An agent that has finished a change can also ask for your
+        review and receive it straight from Chrome.
+      </p>
+      <p id="unsupported" class="muted" hidden>
+        The connector needs an Apple Silicon Mac, which this computer does not
+        appear to be. Skip this step. Copy for AI copies your requests as text.
+      </p>
+      <button id="connector" class="oi-button">Open connector setup</button>
+    </section>
+    <section>
+      <h2>
+        Record your first review
+        <span id="recorded" class="tag oi-tag" role="status" hidden></span>
+      </h2>
+      <ol>
+        <li>
+          On the page you want to review, click the Oi icon and choose
+          <strong>Start review</strong>.
+        </li>
+        <li>
+          Point and talk, as you would to a colleague: “Make this button a
+          little smaller.”
+        </li>
+        <li>
+          Click the icon again to stop. Check the requests, then choose
+          <strong>Copy for AI</strong> and paste into your agent, or
+          <strong>Send to</strong> an agent that is waiting for your review.
+        </li>
+      </ol>
+      <p class="muted row">
+        <span id="shortcut"></span>
+        <button id="shortcuts" class="oi-button quiet sm">
+          Keyboard shortcuts
+        </button>
+      </p>
+    </section>
+  </div>
+</template>
+<script src="elements.js"></script>
+<script type="module" src="review.js"></script>

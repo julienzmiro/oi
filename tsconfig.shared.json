@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "outDir": "build/shared",
+    "noEmit": true
+  },
+  "files": [
+    "src/contracts.ts",
+    "src/models.ts",
+    "src/target.ts",
+    "src/portable.ts",
+    "src/shared.d.ts"
+  ]
+}
