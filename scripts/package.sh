@@ -18,6 +18,14 @@ cp -R .local/models "$stage/.local/models"
 cd "$stage"
 mkdir -p dist
 bash scripts/build.sh
+# The key gives a source build the store's extension ID. The store has its own
+# copy and can refuse a package that carries one.
+node -e '
+  const fs = require("node:fs");
+  const { key, ...manifest } = JSON.parse(fs.readFileSync("dist/manifest.json", "utf8"));
+  if (!key) throw Error("The manifest has no key.");
+  fs.writeFileSync("dist/manifest.json", JSON.stringify(manifest, null, 2) + "\n");
+'
 cd dist
 zip -qrX "$stage/oi.zip" .
 mv "$stage/oi.zip" "$zip"

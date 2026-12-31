@@ -9,9 +9,9 @@ Record one Chrome tab and your microphone while you talk through changes, check 
 Oi is an early version that you build from source. Check these first:
 
 - **Your Mac and browser.** Oi is tested on Apple Silicon Macs with Google Chrome stable. The [connector](docs/connector.md) works only there. Arc, Brave, Edge, Chrome Beta and Intel Macs are not supported.
-- **Your tools.** You need Git and Node 24. The connector also needs Apple's command line tools, which `xcode-select --install` adds.
+- **Your tools.** You need Git and Node 24. The connector needs [Homebrew](https://brew.sh).
 - **A work Mac.** Your company may block Chrome's developer mode, unpacked extensions or programs built on the Mac. Ask IT if you are not sure.
-- **A folder that will not move.** Clone into a permanent place, such as `~/src/oi`. Chrome identifies the extension by its folder. If you move or rename it, Chrome treats Oi as a new extension and you can no longer open your earlier reviews.
+- **A folder that will not move.** Clone into a permanent place, such as `~/src/oi`. Chrome loads the extension from this folder each time it starts.
 - **Reviews you can afford to lose.** They exist only in your Chrome profile and there is no export. Removing the extension deletes them.
 - **What leaves your Mac.** Recordings and transcripts stay in Chrome unless you act. **Copy for AI** and **Send to** hand your requests, and any screenshots left on them, to your coding agent. If you choose a cloud provider in Options, Oi also sends it the audio, or the transcript and up to six screenshots, each time you stop a recording.
 
@@ -44,7 +44,9 @@ npm run model
 npm run build
 ```
 
-Reload Oi in `chrome://extensions`. If you use the connector, run `npm run connector` and the install command shown in Options again, then restart your agents.
+Reload Oi in `chrome://extensions`. If you use the connector, [update it](docs/connector.md#install) too, then restart your agents.
+
+**Updating from a version before 1.2?** The extension ID changes once, to the one Oi has in the Chrome Web Store. Reviews made before stay under the old ID and do not appear in the new version, so copy what you still need before you build. For the connector, run `"$HOME/Library/Application Support/oi-computer-connector/oi" disconnect --apply`, then the install command shown in Options.
 
 ## How it works
 
@@ -92,7 +94,7 @@ If Chrome reports a storage failure, recording stops. Free space and reopen the 
 
 ## Browser storage and upgrades
 
-**Keep the original extension installed.** Uninstalling the extension, clearing its data or deleting the Chrome profile can lose browser recordings. A copied review is a handoff, not a restorable library. For an upgrade, retain the original unpacked path, Chrome profile and extension ID. Stop recording and close review tabs before reloading. A newer version opens reviews saved by an earlier one. Going back to an earlier build is not supported: it cannot open reviews saved in a newer format.
+**Keep the original extension installed.** Uninstalling the extension, clearing its data or deleting the Chrome profile can lose browser recordings. A copied review is a handoff, not a restorable library. For an upgrade, keep the same Chrome profile. Stop recording and close review tabs before reloading. A newer version opens reviews saved by an earlier one. Going back to an earlier build is not supported: it cannot open reviews saved in a newer format.
 
 For connector setup, cloud processing and sharing live screenshots, see the [connector guide](docs/connector.md). For checks and clean-install rehearsals, see [development and testing](docs/development.md).
 

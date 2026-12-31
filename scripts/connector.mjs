@@ -497,7 +497,7 @@ fi
   await launch();
   assert.equal(
     await page.evaluate(() => chrome.runtime.getManifest().version),
-    "1.1",
+    JSON.parse(fs.readFileSync(extensionManifest, "utf8")).version,
   );
   assert.deepEqual(await signature(), before);
   const connectionStatus = () =>

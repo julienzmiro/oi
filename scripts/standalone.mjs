@@ -272,6 +272,8 @@ if (process.argv[1].endsWith("/standalone.mjs")) {
       const id = new URL(worker.url()).host;
       identity ??= id;
       assert.equal(identity, id);
+      // The Chrome Web Store item. Another ID would leave every library behind.
+      assert.equal(id, "cnaciokgogcilbochoggbkcehobeooea");
       const home = ctx.pages()[0];
       const url = new URL("review.html", worker.url()).href;
       // The guide opens by itself on install and not on the later reload.

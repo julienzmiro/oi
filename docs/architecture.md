@@ -85,7 +85,7 @@ An open port [keeps the MV3 worker alive](https://developer.chrome.com/docs/exte
 
 ## Installation and delivery
 
-The connector is one self-contained macOS executable, built from source. It runs outside a shell and needs no Node installation. The installer copies it to a stable path, so a new build does not change what Chrome and the agents have registered. Moving the extension's folder does, because it changes the extension ID.
+The connector is one self-contained macOS executable, installed with Homebrew or built from source. It runs outside a shell and needs no Node installation. The installer copies it to a stable path, so a new build does not change what Chrome and the agents have registered. The extension ID is fixed: `key` in `extension/manifest.json` is the public key of the Chrome Web Store item, so a source build in any folder has the store's ID and its library. Never change it. The store package leaves it out.
 
 Offer setup from Chrome. Show the configuration changes before applying them. Install per user, preserve unrelated MCP entries and support repair and removal. Check compatibility on connection. A missing or incompatible connector leaves the standalone workflow usable.
 
