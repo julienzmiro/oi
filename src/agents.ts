@@ -150,7 +150,6 @@ async function list() {
   const reply = await native({ op: "sessions" }, 6000);
   return reply && { agents: agentsOf(reply) ?? [] };
 }
-export const waitingAgents = async () => (await list())?.agents ?? null;
 
 async function deliver(request: Record<string, unknown>) {
   const { session, text, reference } = request;

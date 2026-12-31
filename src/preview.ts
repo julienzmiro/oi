@@ -477,11 +477,6 @@ const fake = {
     onUpdated:
       event<(tab: number, change: chrome.tabs.OnUpdatedInfo) => void>(),
     onRemoved: event<(tab: number) => void>(),
-    onActivated: event<() => void>(),
-  },
-  windows: {
-    WINDOW_ID_NONE: -1 as const,
-    onFocusChanged: event<(window: number) => void>(),
   },
   action: {
     getUserSettings: async () => ({ isOnToolbar: state.pinned }),

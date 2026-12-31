@@ -1,5 +1,4 @@
 import { agentRequest, connectorState } from "./agents.js";
-import "./badge.js";
 import { object } from "./contracts.js";
 import { isReviewSender } from "./live.js";
 import { showRecording } from "./action.js";

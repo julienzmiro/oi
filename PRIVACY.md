@@ -25,8 +25,7 @@ The connector is an optional Mac program that links Chrome to your coding agents
 
 ## Chrome permissions
 
-- **Access to the current tab, scripting and tab capture** record the tab you start Oi on and see what is under the pointer.
-- **Tabs** lets Oi notice when the recorded tab changes page or closes, and mark the icon when an agent is waiting for a review of the page you are on. The addresses are not stored or sent for this.
+- **Access to the current tab, scripting and tab capture** record the tab you start Oi on and see what is under the pointer. The recording stops when that tab leaves the site. Oi cannot see the pages in tabs you have not opened it on, or your browsing history.
 - **Storage** keeps your settings.
 - **Native messaging** is optional and reaches the connector.
 

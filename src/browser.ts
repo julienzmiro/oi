@@ -337,7 +337,13 @@ async function standalone(
     if (mode === "recovery") await measureCheckpoints(options);
     await options.close();
     async function capture(
-      action: "stop" | "interrupt" | "quota" | "discard" | "refused" = "stop",
+      action:
+        | "stop"
+        | "interrupt"
+        | "quota"
+        | "discard"
+        | "refused"
+        | "leave" = "stop",
     ) {
       const page = await ctx.newPage();
       await page.route("https://fixture.invalid/**", (r) =>
@@ -364,6 +370,38 @@ async function standalone(
       await page.locator("button").hover();
       await waitForVideo(control);
       if (action === "interrupt") return control;
+      if (action === "leave") {
+        // Opening Oi on the tab is all the access there is. It lasts across
+        // pages of one site and ends with the site.
+        assert.equal(
+          await control.evaluate(() =>
+            chrome.permissions.contains({ permissions: ["tabs"] }),
+          ),
+          false,
+        );
+        await page.goto("https://fixture.invalid/account");
+        await control.getByText(/Navigation · possible/).waitFor();
+        await page.locator("button").hover();
+        await waitForVideo(control);
+        await control.getByText("Stop", { exact: true }).waitFor();
+        await page.route("https://elsewhere.invalid/**", (r) =>
+          r.fulfill({ contentType: "text/html", body: "<p>Another site" }),
+        );
+        await page.goto("https://elsewhere.invalid/private");
+        await control
+          .getByText(/Page access lost or origin changed|Origin changed/)
+          .first()
+          .waitFor();
+        await control.locator("#replay").waitFor();
+        const pages = await control.evaluate(async () => {
+          const { local } = await import(chrome.runtime.getURL("library.js"));
+          const [latest] = await local("", "list");
+          const events = await local(latest.id, "events");
+          return [...new Set(events.map((e: { page: string }) => e.page))];
+        });
+        assert.deepEqual(pages, ["/pricing", "/account"]);
+        return control;
+      }
       if (action === "quota") {
         await injectQuota(control);
         return control;
@@ -473,6 +511,10 @@ async function standalone(
       }
       await capture("discard");
       console.log("Live discard removed review, media and interactions");
+      await capture("leave");
+      console.log(
+        "Recording followed the site and stopped on leaving it, without the tabs permission",
+      );
       // A start that fails says so in sentences, with no error name and no
       // leftover of the step it failed at, and stays until dismissed.
       await ctx.addInitScript(() => {

@@ -15,7 +15,6 @@
     "src/popup.ts",
     "src/guide.ts",
     "src/agents.ts",
-    "src/badge.ts",
     "src/live.ts",
     "src/liveView.ts",
     "src/pauses.ts",

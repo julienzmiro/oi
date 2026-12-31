@@ -6,7 +6,7 @@ if [ "${1:-}" = "--tools" ]; then
 fi
 tsc -p tsconfig.extension.json
 # Remove only outputs left by the old all-in-one compiler.
-for name in endpoint server launcher mcp core delivery shares macLibrary providers test browser recovery-test workflow-check pricing-test sample benchmark channel channel-test terminal-lab picker; do
+for name in endpoint server launcher mcp core delivery shares macLibrary providers test browser recovery-test workflow-check pricing-test sample benchmark channel channel-test terminal-lab picker badge; do
   rm -f "dist/$name.js"
 done
 # Sending no longer builds a ZIP.

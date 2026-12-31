@@ -1201,8 +1201,12 @@ export async function popupWaiting(tools, ctx, connected) {
     p.setDefaultTimeout(18000);
     await p.getByText("Stop", { exact: true }).waitFor();
     await tab.waitForTimeout(1200);
-    // A waiting agent never hides the recording badge.
-    assert.equal(await badge(), "REC");
+    assert.equal(
+      await ctx
+        .serviceWorkers()[0]
+        .evaluate(() => chrome.action.getBadgeText({})),
+      "REC",
+    );
     await cdp.send("Extensions.triggerAction", { id, targetId });
     await p.bringToFront();
     await ready(p);
@@ -1211,27 +1215,7 @@ export async function popupWaiting(tools, ctx, connected) {
     return { p, waiting };
   }
   const sendButtons = (p) => p.locator("#send.send-to");
-  // The toolbar badge on the tab showing the fixture.
-  const badge = () =>
-    ctx.serviceWorkers()[0].evaluate(async () => {
-      const [tab] = await chrome.tabs.query({
-        url: "https://fixture.invalid/*",
-      });
-      return chrome.action.getBadgeText({ tabId: tab.id });
-    });
-  async function badgeOnVisit(expected) {
-    const tab = await ctx.newPage();
-    try {
-      await tab.goto(fixture);
-      await tab.bringToFront();
-      if (!expected) await tab.waitForTimeout(1500);
-      await until(async () => (await badge()) === expected);
-    } finally {
-      await tab.close();
-    }
-  }
   try {
-    await badgeOnVisit("");
     let { p, waiting } = await record();
     assert.equal(waiting, "");
     await p.locator("#send").getByText("Copy for AI").waitFor();
@@ -1272,7 +1256,6 @@ export async function popupWaiting(tools, ctx, connected) {
       }),
       null,
     );
-    await badgeOnVisit("…");
     ({ p, waiting } = await record());
     assert.equal(
       waiting,
@@ -1300,7 +1283,6 @@ export async function popupWaiting(tools, ctx, connected) {
     assert.match(await pending, /Start choice/);
     await p.close();
     // Only another agent, on another page, is still waiting.
-    await badgeOnVisit("");
     console.log("Popup named the waiting agent. Sent only from the review.");
 
     const again = [
