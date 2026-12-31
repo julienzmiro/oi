@@ -18,6 +18,7 @@ rm -f dist/pricing.html
 rm -f dist/welcome.html dist/welcome.js
 cp -R extension/* dist/
 # The design system is the one source of the tokens, components and elements.
+cp LICENSE NOTICE dist/
 cp design/tokens.css design/components.css design/elements.js dist/
 if test -d .local/models/Xenova/whisper-base.en; then
   bash scripts/model.sh

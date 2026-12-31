@@ -52,6 +52,8 @@ function inventory(target, folder) {
   if (target === "extension")
     expected.push(
       "manifest.json",
+      "LICENSE",
+      "NOTICE",
       "review.html",
       "popup.html",
       "app.css",
@@ -94,6 +96,8 @@ async function verify() {
     "design",
     "package.json",
     "package-lock.json",
+    "LICENSE",
+    "NOTICE",
     ...fs
       .readdirSync(base)
       .filter((name) => /^tsconfig(\.\w+)?\.json$/.test(name)),

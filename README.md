@@ -96,6 +96,10 @@ If Chrome reports a storage failure, recording stops. Free space and reopen the 
 
 For connector setup, cloud processing and sharing live screenshots, see the [connector guide](docs/connector.md). For checks and clean-install rehearsals, see [development and testing](docs/development.md).
 
+## Privacy, security and contributing
+
+The [privacy page](PRIVACY.md) says what Oi records and when anything leaves Chrome. Report a vulnerability as the [security policy](SECURITY.md) describes, not in a public issue. For bugs and changes see [contributing](CONTRIBUTING.md).
+
 ## License
 
 Oi computer is licensed under the [Apache License 2.0](LICENSE). The [NOTICE](NOTICE) lists the fonts in this repository and the libraries and speech models that a build adds to the extension, with their licenses.
