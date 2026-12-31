@@ -70,7 +70,15 @@ export async function capture(ctx, id) {
   await startReview(cdp, id, targetId);
   const p = await next;
   p.setDefaultTimeout(18000);
-  await p.getByText("Stop", { exact: true }).waitFor();
+  try {
+    await p.getByText("Stop", { exact: true }).waitFor();
+  } catch (cause) {
+    // Seen once in CI without a reason. The page is synthetic, so quote it.
+    const said = await p.locator("body").innerText().catch(String);
+    throw Error("Recording did not start at " + p.url() + ": " + said, {
+      cause,
+    });
+  }
   await page.evaluate(() => scrollBy(0, 100));
   await page.waitForTimeout(650);
   await page.locator("button").nth(1).hover();

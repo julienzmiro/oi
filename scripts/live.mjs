@@ -273,7 +273,10 @@ async function prepare(p) {
       ),
     );
   assert.equal(media.length, 3);
-  assert(media[2].length > (release ? 0 : 262144));
+  assert(media[2].length > 0);
+  // Something must need several 256 KiB chunks. The screenshots always do. The
+  // clip is encoded as it plays, so a busy machine can make it smaller.
+  if (!release) assert(media.some((file) => file.length > 2 * 262144));
   // Only the first request keeps its screenshot. The others go as text.
   await p.waitForFunction(
     () => !document.body.textContent.includes("Preparing screenshot…"),
