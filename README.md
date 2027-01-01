@@ -2,51 +2,36 @@
 
 Record one Chrome tab and your microphone while you talk through changes, check the requests Oi drafts from what you said, and copy them into your coding agent together with their screenshots.
 
-[Connector guide](docs/connector.md) · [Development and testing](docs/development.md) · [Architecture](docs/architecture.md) · [Agent instructions](AGENTS.md)
+**[Add Oi to Chrome](https://chromewebstore.google.com/detail/oi-computer/cnaciokgogcilbochoggbkcehobeooea)**
 
-## Before you install
-
-Oi is an early version that you build from source. Check these first:
-
-- **Your Mac and browser.** Oi is tested on Apple Silicon Macs with Google Chrome stable. The [connector](docs/connector.md) works only there. Arc, Brave, Edge, Chrome Beta and Intel Macs are not supported.
-- **Your tools.** You need Git and Node 24. The connector needs [Homebrew](https://brew.sh).
-- **A work Mac.** Your company may block Chrome's developer mode, unpacked extensions or programs built on the Mac. Ask IT if you are not sure.
-- **A folder that will not move.** Clone into a permanent place, such as `~/src/oi`. Chrome loads the extension from this folder each time it starts.
-- **Reviews you can afford to lose.** They exist only in your Chrome profile and there is no export. Removing the extension deletes them.
-- **What leaves your Mac.** Recordings and transcripts stay in Chrome unless you act. **Copy for AI** and **Send to** hand your requests, and any screenshots left on them, to your coding agent. If you choose a cloud provider in Options, Oi also sends it the audio, or the transcript and up to six screenshots, each time you stop a recording.
+[Connector guide](docs/connector.md) · [Privacy](PRIVACY.md) · [Development and testing](docs/development.md) · [Architecture](docs/architecture.md)
 
 ## Quick start
 
-Clone and build Oi, then load the result as an unpacked extension.
+1. **Install.** [Add Oi to Chrome](https://chromewebstore.google.com/detail/oi-computer/cnaciokgogcilbochoggbkcehobeooea). The **Getting started** tab opens once. It covers pinning the icon, the microphone, the connector and a first review, and stays beside **Reviews** and **Options**.
+2. **Record.** Open the page you want to review, click the Oi icon and choose **Start review**. Point and talk, as you would to a colleague. Click the icon again to stop.
+3. **Hand over.** Check the requests, choose **Copy for AI** and paste into your coding agent.
+
+This works offline, without an account or an API key, and copies your requests as text.
+
+**Let your agent see the screenshots.** On an Apple Silicon Mac, add the [connector](docs/connector.md). Claude Code, Codex or another MCP client can then read your screenshots and receive a review straight from Chrome. You need [Homebrew](https://brew.sh). Run this, then the `oi install` command shown in Options under **Connector**:
 
 ```sh
-git clone https://github.com/julienzmiro/oi.git ~/src/oi
-cd ~/src/oi
-npm ci
-npm run model   # one download of about 317 MB of speech models
-npm run build
+brew install julienzmiro/oi/oi
 ```
 
-1. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `dist/`. Pin **Oi computer**. The **Getting started** tab opens once after the first install and covers pinning, the microphone, the recommended connector and a first review. It stays beside **Reviews** and **Options**.
-2. Open the page you want to review, click the extension and choose **Start review**. The first time, allow the microphone when asked. Recording starts on your page straight after.
-3. Point and talk. Click the extension again to stop, check the requests, choose **Copy for AI** and paste into your agent.
+## Good to know
 
-Add the [connector](docs/connector.md) on Apple Silicon macOS so that Claude Code, Codex or another MCP client can read your screenshots and receive a review straight from Chrome. Without it, everything above still works offline, without an account, API key or Mac app, and copies your requests as text only.
+Oi is an early version.
 
-### Update
+- **Your Mac and browser.** Oi is tested on Apple Silicon Macs with Google Chrome stable, and the connector works only there. Arc, Brave, Edge, Chrome Beta and Intel Macs are not supported.
+- **Language.** Speech is recognized in English.
+- **Size.** The extension is a download of about 190 MB, because it includes the speech models.
+- **Your reviews.** They exist only in your Chrome profile and there is no export. Removing the extension deletes them.
+- **What leaves your Mac.** Recordings and transcripts stay in Chrome unless you act. **Copy for AI** and **Send to** hand your requests, and any screenshots left on them, to your coding agent. If you choose a cloud provider in Options, Oi also sends it the audio, or the transcript and up to six screenshots, each time you stop a recording.
+- **Updates.** Chrome updates the extension by itself. The connector is updated in Terminal with `brew upgrade oi` and then `oi install --apply`. Options says when it is too old.
 
-Stop any recording and close Oi's review tabs. Then, in the same folder:
-
-```sh
-git pull
-npm ci
-npm run model
-npm run build
-```
-
-Reload Oi in `chrome://extensions`. If you use the connector, [update it](docs/connector.md#install) too, then restart your agents.
-
-**Updating from a version before 1.2?** The extension ID changes once, to the one Oi has in the Chrome Web Store. Reviews made before stay under the old ID and do not appear in the new version, so copy what you still need before you build. For the connector, run `"$HOME/Library/Application Support/oi-computer-connector/oi" disconnect --apply`, then the install command shown in Options.
+To build Oi yourself, see [development and testing](docs/development.md#build-from-source).
 
 ## How it works
 
@@ -56,11 +41,9 @@ Reload Oi in `chrome://extensions`. If you use the connector, [update it](docs/c
 
 **Or skip the paste.** An agent that finished a change can ask for your review of that page. Claude Code and Codex then end their turn, so you can see it is yours, and other agents wait. When one agent is waiting on the page you recorded, the same button reads **Send to** that agent, for example **Send to Claude Code**, and the agent starts as soon as you choose it. The **▾** beside it lists the agent and **Copy for AI**, so you can still copy instead. When several agents wait, the button reads **Send to…** and opens that list for you to pick one. Stopping a recording never sends anything, listing agents shares nothing, and screenshot sharing, sending and optional cloud processing each happen only when you choose them.
 
-Sending to a waiting agent has been tried by hand with a real agent session and is otherwise verified with simulated MCP clients. Sending to an agent that ended its turn is verified with simulated clients only.
-
 ## First review
 
-For a practice run, start `npm run fixture` in a separate terminal and open the printed pricing URL. Any ordinary web page works too.
+Any ordinary web page works for a practice run. The examples below use the pricing page that `npm run fixture` serves from a checkout.
 
 1. **Start.** Click the extension and choose **Start review**. From the keyboard, open the popup with its shortcut, then press **1** for **Start review**, **2** for **Reviews** or **3** for **Options**, or move with the up and down arrows and press Enter. **Start review** is focused when the popup opens, so Enter alone starts a review. On a tab that cannot be recorded, such as a Chrome page or the Web Store, **Start review** is disabled and the popup says to open a web page. On first use Options opens and asks for the microphone. Choose **Allow microphone** there, then allow it in Chrome and macOS. If access is blocked, check System Settings → Privacy & Security → Microphone and Chrome's microphone site settings. Recording then starts without another click.
 2. **Record.** Wait for the **REC** badge. A recording tab opens beside your page with **Stop**, the elapsed time, the page and the microphone in use. Keep it open. On the fixture, point at the middle **Choose plan** button and say “Make this button a little smaller.” Move off the cards, scroll slightly, pause, then hover over Pro and say “See how the whole row moves? Keep the highlight, but stop that jump.”
@@ -78,8 +61,6 @@ For a practice run, start `npm run fixture` in a separate terminal and open the 
 5. **Copy for AI.** Choose **Copy for AI** in the header, or the arrow after the last request. It copies at once and says **Copied**. A blank request opens instead until you fill it in or remove it. Paste into an agent chat with the intended workspace open. The text asks the agent to implement clear requests, pause only changes that need clarification and report what it verified. Each request carries its page, target and where the target sits, without recording times. If Chrome refuses the clipboard, the text appears selected in the column for you to copy, with **Back to requests** beside it.
 6. **With the connector.** Choose **Remove screenshot** on a request to keep its screenshot out. **Copy for AI** shares the rest and copies a prompt to paste into an agent that has Oi MCP, and says how many screenshots went with it. If one agent is waiting for a review of this page, the button reads **Send to _client_** and sends it there instead, with what the agent changed and where it works in a line under the header. The **▾** beside the button lists every waiting agent and **Copy for AI**. Nothing is shared or sent until you choose the button, and nothing asks again. Any agent with the connector on this Mac can read a share for 24 hours. Closing Chrome ends it. While a review is shared, a line under its header says so and until when, with **Stop sharing**. See the [connector guide](docs/connector.md#copy-a-review-with-screenshots).
 
-Existing installations can reload Oi in `chrome://extensions` and close old review tabs. Keep the same unpacked directory to retain recordings. Skipping `npm run model` on a clean build leaves manual recording, replay and adding requests on the timeline available. No model download happens in Chrome. A build that already had the speech models downloads the full-precision Whisper weights once, about 291 MB, the next time `npm run build` runs.
-
 ## Screenshots
 
 Each request gets an annotated screenshot when its card opens, and again after you change its target. For movement, switch on **Include motion** under **Screenshot** to get before and hover screenshots and a short silent clip. A request keeps the time it was spoken or added at. The screenshot of a spoken request shows the last moment the pointer was on its target while you spoke, or the end of the sentence if it never was. If a screenshot shows the wrong moment, choose **Edit screenshot**. Frames from around the request appear above the timeline, scrolled into view. Select one, or scrub the replay and step by a tenth of a second, then choose **Use this frame**. The request keeps its time and its pin, and **Use automatic** brings the original moment back. With **Include motion** on, the frame you pick is the hover screenshot and the clip is built around it. **Remove screenshot** keeps the request as text and **Add screenshot** brings it back. Screenshots cover up to eight requests per review.
@@ -94,7 +75,7 @@ If Chrome reports a storage failure, recording stops. Free space and reopen the 
 
 ## Browser storage and upgrades
 
-**Keep the original extension installed.** Uninstalling the extension, clearing its data or deleting the Chrome profile can lose browser recordings. A copied review is a handoff, not a restorable library. For an upgrade, keep the same Chrome profile. Stop recording and close review tabs before reloading. A newer version opens reviews saved by an earlier one. Going back to an earlier build is not supported: it cannot open reviews saved in a newer format.
+**Keep the extension installed.** Uninstalling the extension, clearing its data or deleting the Chrome profile can lose browser recordings. A copied review is a handoff, not a restorable library. A newer version opens reviews saved by an earlier one. An earlier version cannot open reviews saved in a newer format.
 
 For connector setup, cloud processing and sharing live screenshots, see the [connector guide](docs/connector.md). For checks and clean-install rehearsals, see [development and testing](docs/development.md).
 
@@ -104,4 +85,4 @@ The [privacy page](PRIVACY.md) says what Oi records and when anything leaves Chr
 
 ## License
 
-Oi computer is licensed under the [Apache License 2.0](LICENSE). The [NOTICE](NOTICE) lists the fonts in this repository and the libraries and speech models that a build adds to the extension, with their licenses.
+Oi computer is licensed under the [Apache License 2.0](LICENSE). The [NOTICE](NOTICE) lists the fonts, libraries and speech models in the extension, with their licenses.

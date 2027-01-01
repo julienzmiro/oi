@@ -2,6 +2,24 @@
 
 Setup for users is in the [README](../README.md) and the [connector guide](connector.md). This page covers checks, clean-install rehearsals and test suites. [Agent instructions](../AGENTS.md) list which suites to run for which change.
 
+## Build from source
+
+You need Git and Node 24. Clone into a folder that will stay, because Chrome loads the extension from it each time it starts.
+
+```sh
+git clone https://github.com/julienzmiro/oi.git ~/src/oi
+cd ~/src/oi
+npm ci
+npm run model   # one download of about 317 MB of speech models
+npm run build
+```
+
+Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `dist/`. To update, stop any recording, close Oi's review tabs, run `git pull` and the last three commands again, then reload Oi in `chrome://extensions`. Without `npm run model`, recording, replay and adding requests yourself still work. No model is downloaded in Chrome.
+
+A source build has the same extension ID as the Chrome Web Store version, so one Chrome profile holds one or the other. Use a separate profile for development. To build the connector too, see the [connector guide](connector.md#build-it-from-source).
+
+A build from before 1.2 has an ID of its own. Reviews made with it do not appear after an update, so copy what you still need first. Then run `"$HOME/Library/Application Support/oi-computer-connector/oi" disconnect --apply` and the install command shown in Options.
+
 ## Checks
 
 Use `npm run format:check` and `npm run lint` for formatting and runtime import checks. Experiments compile separately under `build/labs/`. Use Node 24 and run `npm ci`, then `npx playwright install chromium --no-shell`. Run `npm run verify` for formatting, lint, type checking, two matching disposable builds, package inventory, unit tests, offline capture, evidence rendering and target capture on the [plain-markup fixture](../fixtures/messy.html) (`npm run verify:probe`). This default starts no companion. Use `npm test` for unit tests.
