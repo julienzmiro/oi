@@ -32,6 +32,8 @@ export type PreviewState = {
   agents: number;
   // Reviews in the library on a first visit.
   library: boolean;
+  // Whether the extension is loaded from a checkout, not from the store.
+  local: boolean;
   // Whether the speech model is in the build.
   model: boolean;
   // What local transcription returns and how long it takes. A cloud provider
@@ -55,6 +57,7 @@ const ready: PreviewState = {
   stored: { microphone: true, welcomed: true },
   agents: 0,
   library: true,
+  local: false,
   model: true,
   speech: "requests",
   processingMs: 1500,
@@ -104,6 +107,14 @@ export const previewStates: Record<string, PreviewState> = {
   "connector-outdated": state(
     "The connector is older than the extension needs.",
     { connector: "outdated" },
+  ),
+  "local-build": state(
+    "Loaded from a checkout, so Options shows the commands that build the connector.",
+    { local: true, connector: "missing" },
+  ),
+  "local-build-outdated": state(
+    "Loaded from a checkout, with a connector older than the extension needs.",
+    { local: true, connector: "outdated" },
   ),
   "cloud-keys": state(
     "OpenAI is chosen for requests with a saved key. The Anthropic key needs Mac access.",

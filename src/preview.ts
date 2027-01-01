@@ -422,6 +422,15 @@ const fake = {
     id,
     lastError: undefined,
     getURL: (path: string) => new URL(path, base).href,
+    getManifest: () => ({
+      manifest_version: 3 as const,
+      name: "Oi computer",
+      version: "0",
+      // The store adds this one. See localBuild in agents.ts.
+      ...(state.local
+        ? {}
+        : { update_url: "https://clients2.google.com/service/update2/crx" }),
+    }),
     getPlatformInfo: async () => state.platform as chrome.runtime.PlatformInfo,
     openOptionsPage: async () => go(base + "review.html"),
     onMessage: messages,

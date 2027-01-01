@@ -119,8 +119,24 @@ function olderThan(release: string, minimum: string) {
     if (parts[i] !== wanted) return parts[i] < wanted;
   return false;
 }
+// The Chrome Web Store adds an update address to the manifest. A build loaded
+// from a checkout has none, and its connector is built there too.
+export const localBuild = () => !chrome.runtime.getManifest().update_url;
+export function connectorCommands(local: boolean) {
+  return local
+    ? {
+        get: "npm run connector",
+        update: "npm run connector",
+        oi: "./release/oi",
+      }
+    : {
+        get: "brew install julienzmiro/oi/oi",
+        update: "brew upgrade oi",
+        oi: "oi",
+      };
+}
 // What Options says about the connector's answer to a status request.
-export function connectorState(response: unknown) {
+export function connectorState(response: unknown, local: boolean) {
   if (
     !object(response) ||
     typeof response.release !== "string" ||
@@ -132,14 +148,22 @@ export function connectorState(response: unknown) {
     return "Incompatible connector. Upgrade the connector and extension, then check again.";
   if (response.status !== "connected")
     throw Error("Unexpected connector status");
-  if (olderThan(response.release, minimumConnector))
+  if (olderThan(response.release, minimumConnector)) {
+    const { update, oi } = connectorCommands(local);
     return (
       "Update the connector. Version " +
       response.release +
       " is installed and Oi needs " +
       minimumConnector +
-      " or later. In Terminal run brew upgrade oi, then oi install --apply, and check again."
+      " or later. In " +
+      (local ? "your Oi checkout" : "Terminal") +
+      " run " +
+      update +
+      ", then " +
+      oi +
+      " install --apply, and check again."
     );
+  }
   return "Installed · version " + response.release + " · protocol 1";
 }
 
