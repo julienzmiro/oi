@@ -13,7 +13,7 @@ Changes are explained in their commit messages, so read `git log -- <file>` for 
 ## Starting work
 
 - Follow the requested scope. For a request with several parts, verify each in turn.
-- Inspect git status and history first. Preserve existing work. When committing is in scope, make small independently verified commits. Never push or publish unless requested.
+- Inspect git status and history first. Preserve existing work. When committing is in scope, make small independently verified commits. Never push or publish unless requested. Changes reach `main` through a pull request: work on a branch, push it when asked and open the pull request. GitHub refuses a direct push to `main`. Leave the merge to the owner unless they ask for it.
 - Explain each commit in its body: why the change was made, what changed and what was decided, which checks ran with their results, and which were skipped and why. A decision or a result that ends without a commit goes in the document it concerns.
 
 ## Reviews recorded on the preview
