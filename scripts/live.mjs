@@ -524,7 +524,9 @@ async function exercise() {
       self.fault = type;
     }, type);
   await fault("stall");
-  const pending = denied(late, second, clip);
+  // A fault hits the second chunk. Screenshots always have one and a clip may not.
+  const shots = { itemId: "item-1" };
+  const pending = denied(late, second, shots);
   await until(() => worker.evaluate(() => self.paused));
   await stopSharing(p);
   await pending;
@@ -532,7 +534,7 @@ async function exercise() {
   for (const type of ["duplicate", "digest", "size", "stall"]) {
     await fault(type);
     const bad = await grant(p);
-    await denied(early, bad, clip);
+    await denied(early, bad, shots);
     await denied(early, bad);
   }
   await fault("");

@@ -239,7 +239,10 @@ try {
   assert.equal(await imgs.count(), 0);
   await preview();
   const clip = p.locator("section video");
-  await clip.waitFor();
+  await clip.waitFor().catch(async (error) => {
+    const said = await p.locator("body").innerText();
+    throw Error("No motion clip. The page says: " + said, { cause: error });
+  });
   const top = async (src) => {
     const pixel = await pixels(src);
     for (
