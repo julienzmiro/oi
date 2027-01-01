@@ -296,6 +296,49 @@ test("a request ends when the reviewer asks for something elsewhere", () => {
       said(["Make the title larger.", pro], ["Remove the border.", on]).length,
       count,
     );
+  // Two elements outside any card, close together in a wide window.
+  const logo = {
+    ...element("Oi", 236),
+    role: "img",
+    rect: { x: 236, y: 180, width: 9, height: 40 },
+  };
+  const tab = (name: string, x: number) => ({
+    ...element(name, x),
+    role: "tab",
+    trail: ["div"],
+    rect: { x, y: 180, width: 80, height: 40 },
+  });
+  const bigger = [
+    "Can we make the logo bigger?",
+    "I think it's a little bit too small at the moment.",
+  ];
+  const align =
+    "Can we also align the tabs here at the top of the logo instead of the bottom?";
+  for (const second of [logo, tab("Reviews", 300)])
+    assert.deepEqual(
+      said(
+        [bigger[0], logo],
+        [bigger[1], second],
+        [align, tab("Reviews", 300)],
+      ).map((i) => [i.request, i.candidates[i.selected!].name]),
+      [
+        [bigger.join(" "), "Oi"],
+        [align, "Reviews"],
+      ],
+    );
+  // A follow-up that names nothing stays, and so does a neighbor in a row.
+  assert.equal(
+    said([bigger[0], logo], ["Can we make it blue?", tab("Reviews", 300)])
+      .length,
+    1,
+  );
+  assert.equal(
+    said(
+      ["These tabs are too small.", tab("Reviews", 300)],
+      ["Make the labels bold.", tab("Options", 390)],
+    ).length,
+    1,
+  );
   // "See how" leads into the motion request after it and nothing else.
   for (const [next, count] of [
     ["Stop that jump.", 1],

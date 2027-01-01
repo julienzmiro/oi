@@ -41,7 +41,13 @@ export function intent(text: string) {
 
 // Goes on about what was said before, whatever the pointer is on.
 const linking =
-  /^(?:but|because|so that|since|which|otherwise|(?:it|that) (?:would|could|should))\b/i;
+  /^(?:but|because|so that|since|which|otherwise|that (?:would|could|should))\b/i;
+// Names nothing of its own: "I think it's too small", "can we make it blue".
+// "It feels cramped here" points at something instead.
+const referring =
+  /^(?:(?:and|or|so|also|maybe|perhaps|honestly|i think|i guess|i feel like)[, ]+)*(?:it|they)\b|^(?:[\w']+ ){0,4}?(?:make|keep|move|change|align|remove|reduce|increase|put|get rid of) (?:it|them)\b/i;
+const follows = (line: string) =>
+  linking.test(line) || (referring.test(line) && !/\bhere\b/i.test(line));
 // Starts like a continuation. Kept even when it sounds like narration.
 const continuing =
   /^(?:and|or|like|just like|maybe|perhaps|i think|i guess|i mean|we (?:would|could)|something|a bit|kind of|sort of|for example|with|without|in the same|the same|similar)\b/i;
@@ -81,6 +87,7 @@ type Place = {
   page: string;
   card?: string;
   target?: string;
+  element?: Target;
   x: number;
   y: number;
 };
@@ -110,6 +117,7 @@ function placeOf(events: CaptureEvent[], { startMs, endMs }: Segment) {
       page: e.page,
       card,
       target: target ? identity(target) : undefined,
+      element: target ?? undefined,
       x: e.x / e.w,
       y: e.y / e.h,
     };
@@ -118,12 +126,30 @@ function placeOf(events: CaptureEvent[], { startMs, endMs }: Segment) {
   }
   return [...seen.values()].sort((a, b) => b.count - a.count)[0]?.place;
 }
-function near(a: Place, b: Place, events: CaptureEvent[]) {
+const apart = (a: Target, b: Target) =>
+  a.rect.x + a.rect.width <= b.rect.x ||
+  b.rect.x + b.rect.width <= a.rect.x ||
+  a.rect.y + a.rect.height <= b.rect.y ||
+  b.rect.y + b.rect.height <= a.rect.y;
+// Links of one list or tabs of one row, which are often meant together.
+const peers = (a: Target, b: Target) =>
+  a.role === b.role && JSON.stringify(a.trail) === JSON.stringify(b.trail);
+// A change asked for on another element is about that element, however close
+// it is. A remark is not: the pointer drifts while the reviewer explains.
+function near(a: Place, b: Place, events: CaptureEvent[], asks: boolean) {
   if (a.page !== b.page) return false;
   if (a.card && b.card) return a.card === b.card;
   // From a card to an element outside it, however close.
   if ((a.card && b.target) || (b.card && a.target)) return false;
   if (a.target && a.target === b.target) return true;
+  if (
+    asks &&
+    a.element &&
+    b.element &&
+    apart(a.element, b.element) &&
+    !peers(a.element, b.element)
+  )
+    return false;
   return (
     Math.hypot(a.x - b.x, a.y - b.y) < 0.25 &&
     !events.some((e) => e.kind === "scroll" && e.ms > a.ms && e.ms < b.ms)
@@ -177,12 +203,12 @@ function group(
       (kind === "ignore" ||
         noise(text) ||
         (asides.has(segment) &&
-          !linking.test(text) &&
+          !follows(text) &&
           !continuing.test(text) &&
           !constraint.test(text)))
     )
       continue;
-    const line = { segment, asks, place: placeOf(events, segment) };
+    const line: Line = { segment, asks, place: placeOf(events, segment) };
     const current = groups.at(-1);
     if (!current) {
       held.push(line);
@@ -210,20 +236,25 @@ function group(
       motion.test(text);
     const { place } = line;
     const places = current.flatMap((l) => l.place ?? []);
-    const elsewhere =
+    const away = (asking: boolean) =>
       !!place &&
       !!places.length &&
-      !places.some((known) => near(known, place, events));
+      !places.some((known) => near(known, place, events, asking));
+    const elsewhere = away(asks);
     const movedOn =
       left ||
-      (linking.test(text)
+      (follows(text)
         ? paused && elsewhere
         : paused ||
           elsewhere ||
           // A motion request needs its own frames and clip.
           (moving(line) && !current.some(moving)));
-    if (introduced ? !held.length : !movedOn) settle(line);
-    else if (asks) {
+    if (introduced ? !held.length : !movedOn) {
+      // The pointer often reaches the next element before the sentence about
+      // this one ends. That does not make it part of this request.
+      if (away(true)) delete line.place;
+      settle(line);
+    } else if (asks) {
       groups.push([]);
       settle(line);
     } else held.push(line);
