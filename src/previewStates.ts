@@ -155,6 +155,11 @@ export const previewPage = "https://fixture.invalid/pricing";
 // is over the element each line is about while it is spoken.
 export const previewSpeech = [
   { timestamp: [0.9, 2.6], text: "Make this button a little smaller." },
+  // Goes on about the button, so both lines are one request.
+  {
+    timestamp: [2.7, 4.3],
+    text: "It should still line up with the other two.",
+  },
   {
     timestamp: [4.6, 9],
     text: "See how the whole row moves? Keep the highlight, but stop that jump.",

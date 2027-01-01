@@ -181,7 +181,27 @@ try {
       "Everything looks fine.",
       "I'll open the dropdown.",
     ].map((text, i) => ({ text, startMs: i * 1000, endMs: i * 1000 + 900 }));
-    const { items, fallback } = await localSuggestions(segments, []);
+    // The pointer is on another card for each of them.
+    const events = segments.flatMap(({ startMs }, i) => {
+      const card = {
+        name: "Card " + i,
+        role: "article",
+        section: "Card " + i,
+        rect: { x: 0, y: 0, width: 200, height: 200 },
+      };
+      return [100, 400, 700].map((ms) => ({
+        ms: startMs + ms,
+        x: 100,
+        y: 100,
+        w: 1000,
+        h: 800,
+        page: "/",
+        kind: "tick",
+        target: card,
+        parent: card,
+      }));
+    });
+    const { items, fallback } = await localSuggestions(segments, events);
     if (fallback) throw Error("Semantic model failed");
     // Lines that explain a request carry no request words of their own.
     const explained = [
@@ -193,7 +213,30 @@ try {
     ].map((text, i) => ({ text, startMs: i * 4000, endMs: i * 4000 + 3600 }));
     const kept = await localSuggestions(explained, []);
     if (kept.fallback) throw Error("Semantic model failed");
+    // An explanation stays with its request while the pointer wanders, and a
+    // change asked for elsewhere starts the next one.
+    const told = [
+      ["The Pro card should be bigger.", 1],
+      ["Okay, so…", 1],
+      ["People don't notice it next to the others.", 1],
+      ["It should still line up with the other two, though.", 2],
+      ["These links are too small.", 3],
+    ];
+    const grouped = await localSuggestions(
+      told.map(([text], i) => ({
+        text,
+        startMs: i * 1000,
+        endMs: i * 1000 + 900,
+      })),
+      told.flatMap(([, card], i) =>
+        events
+          .slice(card * 3, card * 3 + 3)
+          .map((e, n) => ({ ...e, ms: i * 1000 + 100 + n * 300 })),
+      ),
+    );
+    if (grouped.fallback) throw Error("Semantic model failed");
     return {
+      grouped: grouped.items.map((i) => i.request),
       starts: items.map((i) => i.startMs / 1000),
       ends: items.map((i) => i.endMs % 1000),
       kept: kept.items.map((i) => i.request),
@@ -207,6 +250,10 @@ try {
   // Praise and narration after the last request stay out of it.
   assert.deepEqual(selected.ends, [900, 900, 900, 900, 900, 900]);
   assert.deepEqual(selected.kept, [selected.whole]);
+  assert.deepEqual(selected.grouped, [
+    "The Pro card should be bigger. People don't notice it next to the others. It should still line up with the other two, though.",
+    "These links are too small.",
+  ]);
   console.log(
     "Spoken hover requests, long quiet narration, explained requests and semantic fixtures passed",
   );

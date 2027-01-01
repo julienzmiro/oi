@@ -22,6 +22,7 @@
     "src/inference.ts",
     "src/library.ts",
     "src/probe.ts",
+    "src/grouping.ts",
     "src/speech.ts",
     "src/review.ts",
     "src/client.ts",

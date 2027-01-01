@@ -143,12 +143,9 @@ test("a request keeps the lines that explain it", () => {
   assert.equal(item.request, said.join(" "));
   assert.equal(item.quote, said.join(" "));
   assert.deepEqual([item.startMs, item.endMs], [0, 9800]);
-  // A long pause starts something new.
-  assert.equal(suggestions(lines(2500, ...said), [])[0].request, said[0]);
-  // Filler, approval, navigation and narration end the request, and so does
-  // whatever follows them.
+  // Filler, approval and navigation are left out and do not end the request.
   for (const aside of [
-    "Okay.",
+    "Okay, so…",
     "Um, what else.",
     "That looks good to me.",
     "I really like this one.",
@@ -158,13 +155,35 @@ test("a request keeps the lines that explain it", () => {
   ])
     assert.equal(
       suggestions(lines(400, said[0], aside, said[2]), [])[0].request,
-      said[0],
+      said[0] + " " + said[2],
       aside,
     );
   const heard = lines(400, said[0], "Here is the login button.", said[1]);
   assert.equal(
     suggestions(heard, [], new Set(), new Set([heard[1]]))[0].request,
-    said[0],
+    said[0] + " " + said[1],
+  );
+  // Praise with a reservation, a limit and a long remark about a click are
+  // not noise.
+  for (const kept of [
+    "It looks good but the price gets lost.",
+    "That doesn't look good.",
+    "And don't change the color.",
+    "Clicking on this opens a menu that nobody asked for.",
+  ])
+    assert.equal(
+      suggestions(lines(400, said[0], kept), [])[0].request,
+      said[0] + " " + kept,
+    );
+  // What leads up to the first request is part of it, and a remark after a
+  // pause is never lost.
+  const late = suggestions(
+    lines(6000, "People miss the price.", said[0], "Nobody reads this."),
+    [],
+  );
+  assert.deepEqual(
+    late.map((i) => i.request),
+    ["People miss the price. " + said[0] + " Nobody reads this."],
   );
   // A line that links back stays even when it sounds like narration.
   const linked = lines(400, said[0], "And the same for the other two cards.");
@@ -172,19 +191,127 @@ test("a request keeps the lines that explain it", () => {
     suggestions(linked, [], new Set(), new Set([linked[1]]))[0].request,
     said[0] + " " + linked[1].text,
   );
-  // A second request stays separate and takes its own explanation.
-  const two = suggestions(
-    lines(400, said[0], said[1], "Make the title smaller.", "Maybe half."),
-    [],
-  );
+  // A second request after a pause takes its own explanation.
+  const two = suggestions(lines(5000, said[0], "Make the title smaller."), []);
   assert.deepEqual(
     two.map((i) => i.request),
-    [said[0] + " " + said[1], "Make the title smaller. Maybe half."],
+    [said[0], "Make the title smaller."],
   );
-  // A cancellation removes the request with its explanation.
+  // A cancellation takes back the last thing asked for and its explanation.
   assert.equal(
     suggestions(lines(400, said[0], said[1], "Never mind."), []).length,
     0,
+  );
+  const cancelled = suggestions(
+    lines(400, said[0], said[1], "Make it blue.", "Never mind."),
+    [],
+  );
+  assert.deepEqual(
+    cancelled.map((i) => i.request),
+    [said[0] + " " + said[1]],
+  );
+  assert.deepEqual(
+    suggestions(lines(400, said[0], "Scratch that, make it blue."), []).map(
+      (i) => i.request,
+    ),
+    ["Scratch that, make it blue."],
+  );
+});
+
+test("a request ends when the reviewer asks for something elsewhere", () => {
+  const element = (name: string, x: number, section?: string) => ({
+    name,
+    role: section ? "article" : "a",
+    section,
+    rect: { x, y: 100, width: 200, height: 200 },
+  });
+  const pro = element("Pro", 300, "Pro");
+  const solo = element("Solo", 0, "Solo");
+  const link = element("Terms", 800);
+  // Each line lasts two seconds with the pointer on its element throughout.
+  const said = (...lines: [string, typeof pro][]) => {
+    const segments = lines.map(([text], i) => ({
+      text,
+      startMs: i * 2400,
+      endMs: i * 2400 + 2000,
+    }));
+    const events = lines.flatMap(([, on], i) =>
+      Array.from({ length: 16 }, (_, n) => ({
+        ms: i * 2400 + n * 150,
+        x: on.rect.x + 100,
+        y: 200,
+        w: 1000,
+        h: 800,
+        page: "/pricing",
+        kind: "tick",
+        target: on,
+        parent: on.section ? on : null,
+      })),
+    );
+    return suggestions(segments, events);
+  };
+  const items = said(
+    ["The Pro card should be bigger.", pro],
+    ["Okay, so…", pro],
+    ["People don't notice it next to the others.", solo],
+    ["It should still line up with the other two, though.", solo],
+    ["These links are too small.", link],
+  );
+  assert.deepEqual(
+    items.map((i) => i.request),
+    [
+      "The Pro card should be bigger. People don't notice it next to the others. It should still line up with the other two, though.",
+      "These links are too small.",
+    ],
+  );
+  // Explaining with the pointer elsewhere does not change the element.
+  assert.deepEqual(
+    items.map((i) => i.candidates[i.selected!].name),
+    ["Pro", "Terms"],
+  );
+  // The same element again is the same request, unless it needs a clip.
+  assert.equal(
+    said(["Make the title larger.", pro], ["Remove the border.", pro]).length,
+    1,
+  );
+  assert.deepEqual(
+    said(["Make the title larger.", pro], ["Stop that jump.", pro]).map(
+      (i) => i.kind,
+    ),
+    ["static", "motion"],
+  );
+  // A heading close to the card is not the card. The page behind them is
+  // nowhere in particular.
+  const heading = element("Plans", 310);
+  const page = {
+    ...element("", 0),
+    role: "main",
+    rect: { x: 0, y: 0, width: 1000, height: 800 },
+  };
+  for (const [on, count] of [
+    [heading, 2],
+    [page, 1],
+  ] as const)
+    assert.equal(
+      said(["Make the title larger.", pro], ["Remove the border.", on]).length,
+      count,
+    );
+  // "See how" leads into the motion request after it and nothing else.
+  for (const [next, count] of [
+    ["Stop that jump.", 1],
+    ["This heading is too big.", 2],
+  ] as const)
+    assert.equal(
+      said(["See how the row jumps?", pro], [next, heading]).length,
+      count,
+    );
+  // Saying so is enough on the same element.
+  assert.equal(
+    said(
+      ["Make the title larger.", pro],
+      ["Another thing, remove the border.", pro],
+    ).length,
+    2,
   );
 });
 

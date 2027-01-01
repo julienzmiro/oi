@@ -798,8 +798,12 @@ export async function openReview(
     describe();
     remove.disabled = !r.items.length;
     for (const { segment, use, used, link } of lines) {
+      // A request can hold several lines.
       const at = r.items.findIndex(
-        (i) => i.startMs === segment.startMs && i.quote === segment.text,
+        (i) =>
+          i.startMs <= segment.startMs &&
+          i.endMs >= segment.startMs &&
+          i.quote.includes(segment.text),
       );
       use.hidden = at >= 0;
       used.hidden = at < 0;
