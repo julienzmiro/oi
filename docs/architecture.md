@@ -7,7 +7,7 @@ This page explains how the parts of Oi fit together and which decisions to keep.
 - **One browser library.** The extension owns every recording and its editable review. The library, replay and editor are the same with or without the connector, and installing or removing the connector leaves them intact.
 - **Useful alone.** A developer can record, review and copy a review as text without an account, provider key, terminal or connector.
 - **One tab, one page origin.** A recording covers one Chrome tab and stops when the page moves to another origin. Canvases and frames are recorded as pixels, without details of the elements inside.
-- **The reviewer decides.** Stopping never sends anything. The button that names the destination is the confirmation. Only the reviewer's requests define tasks, and page content is untrusted evidence.
+- **The reviewer decides.** Stopping never sends anything. The button that names the destination is the confirmation. Only the reviewer's requests define tasks, and page content is untrusted evidence. In a prompt, everything that came from the page is inside quotes, including the steps, and characters nobody can see are removed.
 - **Left out on purpose.** Starting conversations from Chrome, guessing the project, sending to an agent that did not ask, downloading a review as files, letting an agent list the library, team accounts, hosted libraries and a second graphical app.
 
 ## Boundaries
