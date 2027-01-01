@@ -1,4 +1,9 @@
-import { agentRequest, connectorState, localBuild } from "./agents.js";
+import {
+  agentRequest,
+  connectorState,
+  connectorUnavailable,
+  localBuild,
+} from "./agents.js";
 import { object } from "./contracts.js";
 import { isReviewSender } from "./live.js";
 import { showRecording } from "./action.js";
@@ -48,9 +53,7 @@ async function connectorStatus() {
 chrome.runtime.onMessage.addListener((request: unknown, sender, reply) => {
   if (!isReviewSender(sender) || request !== "connector-status") return;
   void connectorStatus().then(reply, () =>
-    reply(
-      "Connector unavailable. Run oi doctor and repeat connect for this extension, then check again.",
-    ),
+    reply(connectorUnavailable(localBuild())),
   );
   return true;
 });
