@@ -485,6 +485,7 @@ test("saved records upgrade one version at a time and are never changed in place
 import {
   connectorCommands,
   connectorState,
+  connectorUnavailable,
   minimumConnector,
 } from "./agents.js";
 test("a connector older than the extension needs is named with both versions", () => {
@@ -512,6 +513,11 @@ test("a connector older than the extension needs is named with both versions", (
     /In your Oi checkout run npm run connector, then \.\/release\/oi install --apply/,
   );
   assert.doesNotMatch(JSON.stringify(connectorCommands(true)), /brew/);
+  assert.match(connectorUnavailable(false), /run oi doctor in Terminal\.$/);
+  assert.match(
+    connectorUnavailable(true),
+    /run \.\/release\/oi doctor in your Oi checkout\.$/,
+  );
 });
 
 import { timedSpeech } from "./speech.js";

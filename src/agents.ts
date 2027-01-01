@@ -135,6 +135,16 @@ export function connectorCommands(local: boolean) {
         oi: "oi",
       };
 }
+// What Options says when the connector does not answer. Its install commands
+// are above this line.
+export function connectorUnavailable(local: boolean) {
+  return (
+    "Connector unavailable. Install it with the commands above, then check again. If it is already installed, run " +
+    connectorCommands(local).oi +
+    " doctor in " +
+    (local ? "your Oi checkout." : "Terminal.")
+  );
+}
 // What Options says about the connector's answer to a status request.
 export function connectorState(response: unknown, local: boolean) {
   if (
