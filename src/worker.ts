@@ -1,4 +1,4 @@
-import { agentRequest, connectorState } from "./agents.js";
+import { agentRequest, connectorState, localBuild } from "./agents.js";
 import { object } from "./contracts.js";
 import { isReviewSender } from "./live.js";
 import { showRecording } from "./action.js";
@@ -43,7 +43,7 @@ async function connectorStatus() {
       setTimeout(() => reject(Error("Timeout")), 6000),
     ),
   ]);
-  return connectorState(response);
+  return connectorState(response, localBuild());
 }
 chrome.runtime.onMessage.addListener((request: unknown, sender, reply) => {
   if (!isReviewSender(sender) || request !== "connector-status") return;

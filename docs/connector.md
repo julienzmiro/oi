@@ -6,7 +6,7 @@ It supports Apple Silicon macOS 13 or later and the current user's default Googl
 
 ## Install
 
-You need [Homebrew](https://brew.sh). Options shows these steps under **Connector**, with your extension ID filled in.
+You need [Homebrew](https://brew.sh). Options shows these steps under **Connector**, with your extension ID filled in. An extension loaded from a checkout shows the commands for [a connector built there](#build-it-from-source) instead.
 
 1. Download the connector: `brew install julienzmiro/oi/oi`. The full name tells Homebrew that you trust this one formula. If it still refuses, run `brew trust --formula julienzmiro/oi/oi` and try again.
 2. Copy the `oi install EXTENSION_ID --apply` command from Options and run it. It copies the connector to a stable place, registers it with Chrome and asks which agents to set up. Adding flags, as in `oi install EXTENSION_ID --codex --claude-code --apply`, skips the question. Remove the final `--apply` to preview first. Claude Code requires `claude` on PATH. Unselected clients keep their registrations. The command ends by telling you to restart each agent it registered so that it loads the tools. In Claude Code, check the connection with `/mcp` afterwards. If an agent fails, Chrome stays registered and the other selected agent is still attempted.
@@ -20,7 +20,7 @@ The program is ad hoc signed, not signed with an Apple Developer ID or notarized
 
 ### Build it from source
 
-Use Node 24 and Apple's command line tools. From a checkout, `npm run connector` builds `release/oi`. Use `./release/oi` in place of `oi` in the commands above.
+Use Node 24 and Apple's command line tools. From a checkout, `npm run connector` builds `release/oi`. Use `./release/oi` in place of `oi` in the commands above, as Options does when the extension is loaded from a checkout. The released connector works with such an extension too, but has none of the changes in your checkout. That includes the provider prompts in `src/models.ts`, which are compiled into the connector, and the version number does not show the difference.
 
 The rest of this guide uses the installed copy:
 
