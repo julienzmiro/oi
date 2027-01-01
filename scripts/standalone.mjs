@@ -71,9 +71,11 @@ export async function capture(ctx, id) {
   const p = await next;
   p.setDefaultTimeout(18000);
   try {
-    await p.getByText("Stop", { exact: true }).waitFor();
+    // Long enough for Chrome to give up on the tab's video once, which a busy
+    // CI machine has caused, and for the second try.
+    await p.getByText("Stop", { exact: true }).waitFor({ timeout: 45000 });
   } catch (cause) {
-    // Seen once in CI without a reason. The page is synthetic, so quote it.
+    // The page is synthetic, so quote it.
     const said = await p.locator("body").innerText().catch(String);
     throw Error("Recording did not start at " + p.url() + ": " + said, {
       cause,

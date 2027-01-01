@@ -117,13 +117,26 @@ export async function record(tabId: number) {
     writer = new CaptureWriter(id, () => void stop("Capture interrupted."));
     const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
     streams.push(mic);
-    const streamId = await chrome.tabCapture.getMediaStreamId({
-      targetTabId: tabId,
-    });
-    const video = await navigator.mediaDevices.getUserMedia({
-      video: {
-        mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId },
-      } as MediaTrackConstraints,
+    const captureTab = async () => {
+      // An ID works for one attempt.
+      const streamId = await chrome.tabCapture.getMediaStreamId({
+        targetTabId: tabId,
+      });
+      return navigator.mediaDevices.getUserMedia({
+        video: {
+          mandatory: {
+            chromeMediaSource: "tab",
+            chromeMediaSourceId: streamId,
+          },
+        } as MediaTrackConstraints,
+      });
+    };
+    // On a busy computer Chrome can give up waiting for the tab's first frame,
+    // which it reports as an AbortError. Nothing is recorded yet, so try again.
+    const video = await captureTab().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError")
+        return captureTab();
+      throw error;
     });
     streams.push(video);
     listen(chrome.runtime.onMessage, (m, s, reply) => {

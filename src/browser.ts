@@ -515,6 +515,30 @@ async function standalone(
       console.log(
         "Recording followed the site and stopped on leaving it, without the tabs permission",
       );
+      // Chrome giving up once on the tab's video does not end the start.
+      await ctx.addInitScript(() => {
+        const media = navigator.mediaDevices;
+        const real = media.getUserMedia.bind(media);
+        let tries = 0;
+        media.getUserMedia = async (constraints) => {
+          if (constraints?.video && ++tries === 1)
+            throw new DOMException(
+              "Timeout starting video source",
+              "AbortError",
+            );
+          if (constraints?.video)
+            document.documentElement.dataset.tries = String(tries);
+          return real(constraints);
+        };
+      });
+      const retried = await capture("interrupt");
+      assert.equal(
+        await retried.evaluate(() => document.documentElement.dataset.tries),
+        "2",
+      );
+      await retried.getByText("Stop", { exact: true }).click();
+      await retried.locator("#replay").waitFor();
+      console.log("Recording started on the second try at the tab's video");
       // A start that fails says so in sentences, with no error name and no
       // leftover of the step it failed at, and stays until dismissed.
       await ctx.addInitScript(() => {
