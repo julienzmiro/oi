@@ -1,5 +1,9 @@
 name: Verify
-on: [push, pull_request]
+# A branch is checked through its pull request, so each job runs once.
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
