@@ -308,7 +308,8 @@ export async function openReview(
     }
     saveNow.hidden = true;
     unsaved();
-    saved.textContent = "Changes saved";
+    // An edit made during the save waits for its own.
+    if (!dirty) saved.textContent = "Changes saved";
   };
   // Set while a removed request can still be put back.
   let forget = () => {};
