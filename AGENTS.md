@@ -5,7 +5,7 @@ Read what the task needs, not everything:
 - [README](README.md): setup and how Oi is used.
 - [Architecture](docs/architecture.md): scope, component boundaries, protocols and storage. Read the relevant section before changing how parts talk to each other or what is shared.
 - [Connector guide](docs/connector.md): installing, sharing, sending and provider keys.
-- [Development notes](docs/development.md): the test suites, the preview and clean-install tests.
+- [Development notes](docs/development.md): the test suites, the preview, releases and clean-install tests.
 - [Design system](design/brand.md#for-the-in-app-design-system): before changing how a page looks or reads.
 
 Changes are explained in their commit messages, so read `git log -- <file>` for a file's recent history.
