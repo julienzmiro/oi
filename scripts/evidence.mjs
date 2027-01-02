@@ -222,7 +222,23 @@ try {
   );
   console.log("Scrolled Pro annotation and pointer verified at 1.25x");
   const old = await imgs.getAttribute("src");
-  await p.getByRole("switch", { name: "Include motion" }).check();
+  // Turn motion on while an earlier edit is being saved. "Changes saved" must
+  // wait for it, or the reload below loses it.
+  await p.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      IDBObjectStore.prototype.put = put;
+      const request = put.apply(this, args);
+      document
+        .querySelector("section:not([hidden]) input[role=switch]")
+        .click();
+      return request;
+    };
+  });
+  await p.getByLabel("Request", { exact: true }).fill("Keep Pro steady");
+  await p.waitForFunction(() =>
+    document.querySelector("section:not([hidden]) input[role=switch]:checked"),
+  );
   assert.equal(await imgs.count(), 0);
   assert(
     await p.evaluate(

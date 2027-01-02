@@ -6,10 +6,16 @@ on:
   pull_request:
 permissions:
   contents: read
+# A newer push to a pull request replaces the run of the one before.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
+  # Everything that does not need a Mac. GitHub is often short of Macs, and a
+  # job that gets none is cancelled and fails the run.
   browser:
-    runs-on: macos-15
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,16 +24,16 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npx playwright install chromium --no-shell
+      - id: ready
+        run: npx playwright install --with-deps --no-shell chromium
       - run: npm run verify
       - run: npm run browser
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+  # The connector is a Mac program. Its suites share one Mac, so a run waits
+  # for a single machine, and each runs even when an earlier one failed.
   connector:
     runs-on: macos-15
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [release, connector, providers, live, agents]
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,5 +42,15 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npx playwright install chromium --no-shell
-      - run: npm run verify:${{ matrix.suite }}
+      - id: ready
+        run: npx playwright install chromium --no-shell
+      - run: npm run verify:providers
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+      - run: npm run verify:connector
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+      - run: npm run verify:live
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+      - run: npm run verify:release
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+      - run: npm run verify:agents
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
