@@ -1,6 +1,6 @@
 # Development and testing
 
-Setup for users is in the [README](../README.md) and the [connector guide](connector.md). This page covers checks, clean-install rehearsals and test suites. [Agent instructions](../AGENTS.md) list which suites to run for which change.
+Setup for users is in the [README](../README.md) and the [connector guide](connector.md). This page covers checks, test suites, [releases](#release) and clean-install rehearsals. [Agent instructions](../AGENTS.md) list which suites to run for which change.
 
 ## Build from source
 
@@ -34,10 +34,6 @@ Run `npm run screens -- <folder>` for pictures of every extension page, taken fr
 
 The look of the extension comes from the [design system](../design/brand.md#for-the-in-app-design-system). The build copies `design/tokens.css`, `design/components.css` and `design/elements.js` into the extension, so change a colour, a component or an icon there. `extension/app.css` holds the fonts and what both pages share, and each page lays itself out in its own `<style>`.
 
-`npm run package` makes the ZIP for the Chrome Web Store, `release/oi-extension-<version>.zip`. It builds the last commit in an empty folder with the speech models from `npm run model`, so nothing left in `dist/` is included. It stops when there are uncommitted changes or when a ZIP of that version exists. Raise `version` in `extension/manifest.json` for each upload.
-
-`npm run package:connector` does the same for the connector. It makes `release/oi-connector-<version>-arm64.tar.gz` and the Homebrew formula `release/oi.rb` that names its checksum. To release it, upload the archive to a GitHub release tagged `connector-v<version>`, then commit the formula as `Formula/oi.rb` in the [tap](https://github.com/julienzmiro/homebrew-oi). Never replace a released archive. Raise the version in `mac/connector.swift` instead.
-
 `npm run build` compiles the extension. `npm run build:tools` additionally compiles development tests and experiments.
 
 ## Review the extension's pages with Oi
@@ -53,6 +49,52 @@ A review recorded on a preview page names the state and the page in its address,
 The preview is for the look, the words, the layout and how a page responds. It does not show Chrome's own permission prompts, the popup's real window, the toolbar icon or a real connector, and where Chrome would open one of its own pages the line at the foot of the page says so. Behaviour is still checked by the suites above.
 
 A page that starts using a `chrome` call the preview does not fake fails with a message that names the call. Add it to `src/preview.ts`, where the fakes are checked against Chrome's types by `npm run check`. Restart the preview after changing `scripts/preview.mjs` or a fixture.
+
+## Release
+
+The extension and the connector have their own versions and are released separately. Only the maintainer can publish them. Chrome updates the extension by itself, but people update the connector in Terminal, so release the connector only when it changed.
+
+### Prepare
+
+1. Decide what to release. The extension needs a release when anything in its package changed. The connector needs one when `mac/` changed, and also when the provider models, prompts or schema in `src/models.ts` did, because they are compiled into it. `git log connector-v<last version>..main -- mac src/models.ts scripts/provider-models.mjs scripts/connector.sh` lists the candidates.
+2. Raise the versions in a pull request: `version` in `extension/manifest.json` for the extension, `version` in `mac/connector.swift` for the connector. The store refuses a version it already has, and a released connector archive is never replaced.
+3. Raise `minimumConnector` in `src/agents.ts` only when the extension needs something the new connector added. Options then asks everyone with an older one to update, so publish that connector before the extension. Otherwise leave it, and Options says nothing about the new version.
+4. Run the suites for what changed, and always `npm run verify:speech` and `npm run browser` on a Mac, which CI does not do.
+5. Merge, and wait for CI to pass on `main`. Then, with Node 24 and no uncommitted changes:
+
+```sh
+git switch main && git pull
+npm ci
+npm run model   # only if the speech models are not there yet
+```
+
+### Connector
+
+`npm run package:connector` builds the last commit in an empty folder. It makes `release/oi-connector-<version>-arm64.tar.gz` and the Homebrew formula `release/oi.rb` that names its checksum. It needs an Apple Silicon Mac and stops when an archive of that version exists.
+
+1. Build the archive and publish it. Say in the notes what changed and how to update.
+
+   ```sh
+   version=1.11.0   # the version in mac/connector.swift
+   npm run package:connector
+   gh release create "connector-v$version" "release/oi-connector-$version-arm64.tar.gz" \
+     --target "$(git rev-parse HEAD)" --title "Connector $version" --notes-file notes.md
+   ```
+
+2. Download the archive from the release and compare `shasum -a 256` with `sha256` in `release/oi.rb`.
+3. Commit `release/oi.rb` as `Formula/oi.rb` in the [tap](https://github.com/julienzmiro/homebrew-oi) and push. Do this after the archive is public, because the formula points to it. A new clone uses your global Git email, so set the one you want to be public first.
+4. Run `brew update && brew upgrade oi`, then `oi install --apply`, and restart your agents. This replaces the connector installed on your Mac. **Check connector** in Options names the new version.
+5. Tell people who use the connector to do the same, unless `minimumConnector` was raised. Anyone with a saved provider key also chooses **Allow key access** in Options, as the [connector guide](connector.md#optional-cloud-processing) explains.
+
+### Extension
+
+`npm run package` makes the ZIP for the Chrome Web Store, `release/oi-extension-<version>.zip`. It builds the last commit in an empty folder with the speech models from `npm run model`, so nothing left in `dist/` is included. It stops when there are uncommitted changes or when a ZIP of that version exists.
+
+1. Run `npm run package`.
+2. In the [developer dashboard](https://chrome.google.com/webstore/devconsole), open Oi computer, then **Package**, and choose **Upload new package**. The new version shows as **Draft** beside the published one.
+3. If permissions or what Oi does with data changed, update **Privacy** in the dashboard and the [privacy page](../PRIVACY.md).
+4. Under **Store listing**, choose **Submit for review**. Until the review passes and the version is published, people keep the one before.
+5. Once it is published, Chrome updates people by itself, which can take a while.
 
 ## Test a fresh connector install
 
