@@ -474,20 +474,19 @@ if (process.argv[1].endsWith("/standalone.mjs")) {
         assert.deepEqual(
           await group.locator("> .step strong").allInnerTexts(),
           [
-            "Build the connector",
+            "Download the connector",
             "Install the connector",
             "Browser access to connector",
           ],
         );
-        // The suite loads the extension from a folder, as a checkout does.
         assert(
           await group
-            .getByText("npm run connector", { exact: true })
+            .getByText("brew install julienzmiro/oi/oi", { exact: true })
             .isVisible(),
         );
         assert(
           await group
-            .getByRole("button", { name: "Copy build command" })
+            .getByRole("button", { name: "Copy download command" })
             .isVisible(),
         );
         assert(
@@ -501,25 +500,7 @@ if (process.argv[1].endsWith("/standalone.mjs")) {
             .getByRole("button", { name: "Copy command", exact: true })
             .isVisible(),
         );
-        assert.equal(
-          await command.innerText(),
-          "./release/oi install " + id + " --apply",
-        );
-        // The store's manifest has an update address, and Homebrew's commands.
-        const store = await ctx.newPage();
-        await store.addInitScript(() => {
-          const manifest = chrome.runtime.getManifest();
-          chrome.runtime.getManifest = () => ({
-            ...manifest,
-            update_url: "https://clients2.google.com/service/update2/crx",
-          });
-        });
-        await store.goto(panel.page().url());
-        assert.deepEqual(
-          await store.locator(".steps .oi-code code").allTextContents(),
-          ["brew install julienzmiro/oi/oi", "oi install " + id + " --apply"],
-        );
-        await store.close();
+        assert((await command.innerText()) === "oi install " + id + " --apply");
         assert.equal(await group.getByRole("checkbox").count(), 0);
         await group
           .locator("> .step:has-text('Browser access') + p")

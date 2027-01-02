@@ -16,7 +16,7 @@ npm run build
 
 Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `dist/`. To update, stop any recording, close Oi's review tabs, run `git pull` and the last three commands again, then reload Oi in `chrome://extensions`. Without `npm run model`, recording, replay and adding requests yourself still work. No model is downloaded in Chrome.
 
-A source build has the same extension ID as the Chrome Web Store version, so one Chrome profile holds one or the other. Use a separate profile for development. To build the connector too, see the [connector guide](connector.md#build-it-from-source).
+A source build has the same extension ID as the Chrome Web Store version, so one Chrome profile holds one or the other. Use a separate profile for development. Options shows the same Homebrew commands in both. To build and install the connector from your checkout instead, follow the [connector guide](connector.md#build-it-from-source).
 
 A build from before 1.2 has an ID of its own. Reviews made with it do not appear after an update, so copy what you still need first. Then run `"$HOME/Library/Application Support/oi-computer-connector/oi" disconnect --apply` and the install command shown in Options.
 
@@ -69,7 +69,7 @@ claude mcp remove oi --scope user
 
 Skip the corresponding agent command if you never registered it. Uninstall leaves reviews, browser storage and provider credentials intact. Use a fresh Chrome profile for a first-run extension experience.
 
-Follow [Install](connector.md#install). With both boxes unchecked, the generated command is `./release/oi install EXTENSION_ID --apply`. In an interactive terminal, press **1** to toggle Codex and **2** to toggle Claude Code. Press **Enter** to confirm. Leave both boxes empty for Chrome only. **q** cancels before installation. Preview without `--apply` to try choices without writing anything. The selection is made again when applying.
+Follow [Install](connector.md#install). With both boxes unchecked, the command from Options is `oi install EXTENSION_ID --apply`, or `./release/oi install EXTENSION_ID --apply` for [a connector built from source](connector.md#build-it-from-source). In an interactive terminal, press **1** to toggle Codex and **2** to toggle Claude Code. Press **Enter** to confirm. Leave both boxes empty for Chrome only. **q** cancels before installation. Preview without `--apply` to try choices without writing anything. The selection is made again when applying.
 
 Explicit agent flags or `--chrome-only` skip the picker. With redirected input or output, no agent flags means Chrome only. The binary-only command `./release/oi install --apply` takes no extension ID and skips Chrome and agent registration.
 
