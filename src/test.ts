@@ -652,15 +652,10 @@ test("saved records upgrade one version at a time and are never changed in place
     assert.throws(() => currentRecord(bad, steps, 4), /Unsupported/);
 });
 
-import {
-  connectorCommands,
-  connectorState,
-  connectorUnavailable,
-  minimumConnector,
-} from "./agents.js";
+import { connectorState, minimumConnector } from "./agents.js";
 test("a connector older than the extension needs is named with both versions", () => {
   const answer = (release: string, version = 1, status = "connected") =>
-    connectorState({ version, status, release }, false);
+    connectorState({ version, status, release });
   assert.match(answer(minimumConnector), /^Installed/);
   assert.match(answer("1.11.0"), /^Installed/);
   assert.match(answer("2.0.0"), /^Installed/);
@@ -671,23 +666,7 @@ test("a connector older than the extension needs is named with both versions", (
   );
   assert.match(answer("9.0.0", 2, "incompatible"), /^Incompatible/);
   assert.throws(() => answer("1.10"));
-  assert.throws(() => connectorState(null, false));
-  // A local build updates the connector from its checkout.
-  const old = { version: 1, status: "connected", release: "1.9.9" };
-  assert.match(
-    connectorState(old, false),
-    /In Terminal run brew upgrade oi, then oi install --apply/,
-  );
-  assert.match(
-    connectorState(old, true),
-    /In your Oi checkout run npm run connector, then \.\/release\/oi install --apply/,
-  );
-  assert.doesNotMatch(JSON.stringify(connectorCommands(true)), /brew/);
-  assert.match(connectorUnavailable(false), /run oi doctor in Terminal\.$/);
-  assert.match(
-    connectorUnavailable(true),
-    /run \.\/release\/oi doctor in your Oi checkout\.$/,
-  );
+  assert.throws(() => connectorState(null));
 });
 
 import { timedSpeech } from "./speech.js";

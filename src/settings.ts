@@ -1,6 +1,5 @@
 import { confirmed, problem, sentence, el, button, icon } from "./ui.js";
 import { processing } from "./client.js";
-import { connectorCommands, localBuild } from "./agents.js";
 import { models, cloud, capabilities } from "./models.js";
 export const bundled = await fetch(
   chrome.runtime.getURL("models/Xenova/whisper-base.en/config.json"),
@@ -370,8 +369,6 @@ export function setup(parent: HTMLElement) {
   );
   panel.classList.add("steps");
 
-  const local = localBuild();
-  const { get, oi } = connectorCommands(local);
   function commandField(parent: HTMLElement, name: string) {
     // A command sits on ink with its copy button.
     const field = el("div", "", parent);
@@ -381,11 +378,7 @@ export function setup(parent: HTMLElement) {
       "",
       async () => {
         await navigator.clipboard.writeText(code.textContent ?? "");
-        confirmed(
-          local
-            ? "Command copied. Paste it in Terminal in your Oi checkout."
-            : "Command copied. Paste it in Terminal.",
-        );
+        confirmed("Command copied. Paste it in Terminal.");
       },
       field,
       "oi-button quiet icon sm",
@@ -398,26 +391,14 @@ export function setup(parent: HTMLElement) {
 
   const build = el("p", "", panel);
   build.className = "step";
-  el("strong", local ? "Build the connector" : "Download the connector", build);
+  el("strong", "Download the connector", build);
   el(
     "p",
-    local
-      ? "This is a local build of Oi. Run these commands in your Oi checkout. Building needs an Apple Silicon Mac with Apple's command line tools."
-      : "On an Apple Silicon Mac with Homebrew, run this command in Terminal.",
+    "On an Apple Silicon Mac with Homebrew, run this command in Terminal.",
     panel,
   );
-  commandField(
-    panel,
-    local ? "Copy build command" : "Copy download command",
-  ).textContent = get;
-  if (local) {
-    const released = el("p", "To use the released connector, run ", panel);
-    released.className = "muted";
-    el("code", connectorCommands(false).get, released);
-    released.append(" instead and start the next command with ");
-    el("code", "oi", released);
-    released.append(". It does not include changes from your checkout.");
-  }
+  commandField(panel, "Copy download command").textContent =
+    "brew install julienzmiro/oi/oi";
 
   const install = el("p", "", panel);
   install.className = "step";
@@ -430,7 +411,7 @@ export function setup(parent: HTMLElement) {
     instructions,
   );
   commandField(instructions, "Copy command").textContent =
-    oi + " install " + chrome.runtime.id + " --apply";
+    "oi install " + chrome.runtime.id + " --apply";
   const title = el("p", "", panel);
   title.className = "step";
   el("strong", "Browser access to connector", title);

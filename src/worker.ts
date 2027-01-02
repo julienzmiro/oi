@@ -1,9 +1,4 @@
-import {
-  agentRequest,
-  connectorState,
-  connectorUnavailable,
-  localBuild,
-} from "./agents.js";
+import { agentRequest, connectorState } from "./agents.js";
 import { object } from "./contracts.js";
 import { isReviewSender } from "./live.js";
 import { showRecording } from "./action.js";
@@ -48,12 +43,14 @@ async function connectorStatus() {
       setTimeout(() => reject(Error("Timeout")), 6000),
     ),
   ]);
-  return connectorState(response, localBuild());
+  return connectorState(response);
 }
 chrome.runtime.onMessage.addListener((request: unknown, sender, reply) => {
   if (!isReviewSender(sender) || request !== "connector-status") return;
   void connectorStatus().then(reply, () =>
-    reply(connectorUnavailable(localBuild())),
+    reply(
+      "Connector unavailable. Install it with the commands above, then check again. If it is already installed, run oi doctor in Terminal.",
+    ),
   );
   return true;
 });

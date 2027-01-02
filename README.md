@@ -31,7 +31,7 @@ Oi is an early version.
 - **What leaves your Mac.** Recordings and transcripts stay in Chrome unless you act. **Copy for AI** and **Send to** hand your requests, and any screenshots left on them, to your coding agent. If you choose a cloud provider in Options, Oi also sends it the audio, or the transcript and up to six screenshots, each time you stop a recording.
 - **Updates.** Chrome updates the extension by itself. The connector is updated in Terminal with `brew upgrade oi` and then `oi install --apply`. Options says when it is too old.
 
-To build Oi yourself, see [development and testing](docs/development.md#build-from-source).
+To build Oi yourself, see [development and testing](docs/development.md#build-from-source) for the extension and the [connector guide](docs/connector.md#build-it-from-source) for the connector.
 
 ## How it works
 
