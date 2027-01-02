@@ -569,11 +569,12 @@ fi
   console.log("Restart and path repair passed");
   noHost();
   const swift = fs.readFileSync("mac/connector.swift", "utf8");
+  const [line, release] = swift.match(/^let version = "(.+)"$/m);
   const rebuild = (version, protocol) => {
     fs.writeFileSync(
       "mac/connector.swift",
       swift
-        .replace('version = "1.10.0"', 'version = "' + version + '"')
+        .replace(line, 'let version = "' + version + '"')
         .replace("protocolVersion = 1", "protocolVersion = " + protocol),
     );
     execFileSync("bash", ["scripts/connector.sh"], { timeout: 60000 });
@@ -585,9 +586,9 @@ fi
   await check(/Incompatible/);
   rebuild("1.9.9", 1);
   await check(/Update the connector\. Version 1\.9\.9 is installed/);
-  rebuild("1.10.0", 1);
-  await check(/Installed · version 1.10.0/);
-  assert.match(cli("doctor"), /1.10.0/);
+  rebuild(release, 1);
+  await check("Installed · version " + release);
+  assert(cli("doctor").includes(release));
   await wait(200);
   noHost();
   console.log(

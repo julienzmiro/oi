@@ -5,7 +5,7 @@ import CryptoKit
 let files = FileManager.default
 let originPrefix = "chrome-extension://"
 let hostName = "app.oi_computer.connector"
-let version = "1.10.0"
+let version = "1.11.0"
 let protocolVersion = 1
 let arguments = Array(CommandLine.arguments.dropFirst())
 let native = arguments.first?.hasPrefix(originPrefix) == true
