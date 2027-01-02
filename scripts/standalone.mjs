@@ -58,29 +58,50 @@ const outgoing = (p) =>
     return textHandoff(review.items, review.origin);
   });
 
-export async function capture(ctx, id) {
-  const page = await ctx.newPage();
-  await page.goto(fixture);
-  await page.bringToFront();
-  const cdp = await ctx.browser().newBrowserCDPSession();
-  const targetId = (
-    await cdp.send("Target.getTargets", { filter: [{ type: "tab" }] })
-  ).targetInfos.find((t) => t.url === fixture).targetId;
-  const next = ctx.waitForEvent("page", { timeout: 15000 });
-  await startReview(cdp, id, targetId);
-  const p = await next;
-  p.setDefaultTimeout(18000);
-  try {
-    // Long enough for Chrome to give up on the tab's video once, which a busy
-    // CI machine has caused, and for the second try.
-    await p.getByText("Stop", { exact: true }).waitFor({ timeout: 45000 });
-  } catch (cause) {
+// Open the fixture and start a recording of it from the toolbar. On a busy CI
+// machine Chrome can time out on the tab's video in both of the recorder's own
+// tries. That start leaves nothing behind, so make one more, as a reviewer
+// would. Any other failure is reported at once.
+export async function startRecording(ctx, id, read = false) {
+  for (let last = false; ; last = true) {
+    const page = await ctx.newPage();
+    await page.goto(fixture);
+    await page.bringToFront();
+    const cdp = await ctx.browser().newBrowserCDPSession();
+    const targetId = (
+      await cdp.send("Target.getTargets", { filter: [{ type: "tab" }] })
+    ).targetInfos.find((t) => t.url === fixture).targetId;
+    const next = ctx.waitForEvent("page", { timeout: 15000 });
+    const waiting = await startReview(cdp, id, targetId, read);
+    const p = await next;
+    p.setDefaultTimeout(18000);
+    const stop = p.getByText("Stop", { exact: true });
+    let cause;
+    try {
+      // Long enough for both of the recorder's tries.
+      await stop
+        .or(p.locator("#status .problem"))
+        .first()
+        .waitFor({ timeout: 45000 });
+      if (await stop.isVisible()) return { page, p, cdp, targetId, waiting };
+    } catch (error) {
+      cause = error;
+    }
     // The page is synthetic, so quote it.
     const said = await p.locator("body").innerText().catch(String);
-    throw Error("Recording did not start at " + p.url() + ": " + said, {
-      cause,
-    });
+    if (last || !said.includes("Timeout starting video source"))
+      throw Error("Recording did not start at " + p.url() + ": " + said, {
+        cause,
+      });
+    console.log("Chrome timed out on the tab's video. Starting once more.");
+    await cdp.detach();
+    await p.close();
+    await page.close();
   }
+}
+
+export async function capture(ctx, id) {
+  const { page, p, cdp, targetId } = await startRecording(ctx, id);
   await page.evaluate(() => scrollBy(0, 100));
   await page.waitForTimeout(650);
   await page.locator("button").nth(1).hover();

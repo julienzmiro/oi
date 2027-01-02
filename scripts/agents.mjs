@@ -5,8 +5,13 @@ import { once } from "node:events";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { startReview } from "../build/tests/toolbar-test.js";
-import { fixture, ready, sharing, stopSharing } from "./standalone.mjs";
+import {
+  fixture,
+  ready,
+  sharing,
+  startRecording,
+  stopSharing,
+} from "./standalone.mjs";
 
 // Agents are MCP SDK clients started on the disposable connector. No real
 // agent session, account or workspace is involved.
@@ -1188,18 +1193,13 @@ export async function popupWaiting(tools, ctx, connected) {
     )?.agents ?? [];
   // Record the fixture, then stop from the toolbar as a reviewer would.
   async function record() {
-    const tab = await ctx.newPage();
-    await tab.goto(fixture);
-    await tab.bringToFront();
-    const cdp = await ctx.browser().newBrowserCDPSession();
-    const targetId = (
-      await cdp.send("Target.getTargets", { filter: [{ type: "tab" }] })
-    ).targetInfos.find((t) => t.url === fixture).targetId;
-    const opened = ctx.waitForEvent("page", { timeout: 15000 });
-    const waiting = await startReview(cdp, id, targetId, true);
-    const p = await opened;
-    p.setDefaultTimeout(18000);
-    await p.getByText("Stop", { exact: true }).waitFor();
+    const {
+      page: tab,
+      p,
+      cdp,
+      targetId,
+      waiting,
+    } = await startRecording(ctx, id, true);
     await tab.waitForTimeout(1200);
     assert.equal(
       await ctx
